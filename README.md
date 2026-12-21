@@ -1,0 +1,39 @@
+# Heracles
+
+Your GitHub, in your pocket. Light or dark, following your device
+or pinned the way you like it.
+
+| Home | Profile | Repository | Settings |
+| --- | --- | --- | --- |
+| ![Home in light mode](docs/screenshots/home-light.jpg) | ![Profile in light mode](docs/screenshots/profile-light.jpg) | ![Repository in light mode](docs/screenshots/repository-light.jpg) | ![Settings in light mode](docs/screenshots/settings-light.jpg) |
+| ![Home in dark mode](docs/screenshots/home-dark.jpg) | ![Profile in dark mode](docs/screenshots/profile-dark.jpg) | ![Repository in dark mode](docs/screenshots/repository-dark.jpg) | ![Settings in dark mode](docs/screenshots/settings-dark.jpg) |
+
+## Everything GitHub
+
+- A home dashboard with your top repositories, pull requests, and issues, plus an activity feed
+- Your profile with pinned repositories and contributions, plus stars, gists, organizations, and people
+- Code with syntax highlighting, files, commits, and diffs
+- Issues and pull requests with comments, reviews, and checks
+- Actions runs, releases with downloads, tags, and branches
+- Discussions, contributors, and insights
+- Search repositories, people, issues, code, and topics
+- A notifications inbox that keeps you in the loop
+- Light, dark, or system appearance, switched in one tap
+
+## Download
+
+Get the latest Android build from
+[Releases](https://github.com/wyzro/Heracles/releases/latest).
+The APK is built for arm64 phones, which covers most modern devices.
+
+## Sign in
+
+No password. Heracles walks you through creating your own GitHub key,
+step by step, in plain language. Your key stays on your phone.
+
+## License
+
+Source available under the MIT + NO CLAUDE License (MITNC-1.0).
+See [LICENSE](LICENSE).
+
+Heracles is an unofficial client and is not affiliated with GitHub.

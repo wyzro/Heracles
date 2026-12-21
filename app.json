@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#07080B",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "dev.wyzro.heracles",
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 16,
+      "permissions": []
+    },
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "dev.wyzro.heracles",
+      "supportsTablet": false,
+      "buildNumber": "16"
+    },
+    "name": "Heracles",
+    "orientation": "portrait",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#07080B",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 1024,
+          "resizeMode": "cover",
+          "dark": {
+            "backgroundColor": "#07080B",
+            "image": "./assets/splash-icon.png"
+          }
+        }
+      ],
+      "expo-updates"
+    ],
+    "scheme": "heracles",
+    "slug": "heracles",
+    "userInterfaceStyle": "automatic",
+    "version": "0.8.2",
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#07080B"
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/REPLACE_WITH_EAS_PROJECT_ID"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
+  }
+}
