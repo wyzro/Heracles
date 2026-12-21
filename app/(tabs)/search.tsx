@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { useRouter, type Href } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { CircleDot, FileCode2, GitPullRequest, Hash, History, X } from "lucide-react-native";
 
 import {
@@ -113,9 +113,17 @@ export default function Search() {
   const router = useRouter();
   const { isPreview } = useSession();
   const user = useCurrentUser();
+  const params = useLocalSearchParams<{ q?: string; kind?: string }>();
   const [kind, setKind] = useState<Kind>("repositories");
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
+  useEffect(() => {
+    if (params.q) {
+      setInput(params.q);
+      setQuery(params.q);
+    }
+    if (params.kind === "issues") setKind("issues");
+  }, [params.q, params.kind]);
   const [actionError, setActionError] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => {

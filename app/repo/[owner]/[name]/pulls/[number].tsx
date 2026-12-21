@@ -131,7 +131,7 @@ function DiffStats({ pull }: { pull: PullRequest }) {
   const stats: { label: string; value: string; color: string }[] = [
     { label: "Commits", value: formatCount(pull.commits), color: colors.text },
     { label: "Files", value: formatCount(pull.changedFiles), color: colors.text },
-    { label: "Additions", value: `+${formatCount(pull.additions)}`, color: colors.accentText },
+    { label: "Additions", value: `+${formatCount(pull.additions)}`, color: colors.secondary },
     { label: "Deletions", value: `-${formatCount(pull.deletions)}`, color: colors.danger },
   ];
   return (
@@ -186,8 +186,8 @@ function MergeStatusRow({ pull }: { pull: PullRequest }) {
           }
         : pull.mergeable === true
           ? {
-              icon: <CircleCheck size={19} color={colors.accentText} />,
-              tint: colors.accentSoft,
+              icon: <CircleCheck size={19} color={colors.secondary} />,
+              tint: colors.wash,
               title: pull.draft ? "Draft, no conflicts" : "No conflicts",
               body: pull.draft
                 ? "Marked as draft. It can merge cleanly when it is ready."

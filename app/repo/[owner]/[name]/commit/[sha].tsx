@@ -90,8 +90,8 @@ function VerifiedBadge() {
         flexDirection: "row", alignItems: "center", gap: 4,
       }}
     >
-      <BadgeCheck size={13} color={colors.accentText} />
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.accentText }}>
+      <BadgeCheck size={13} color={colors.secondary} />
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.secondary }}>
         Verified
       </Text>
     </View>
@@ -343,7 +343,7 @@ export default function CommitScreen() {
         <View style={{ flexDirection: "row", gap: 8 }}>
           <ToolbarButton label={`Copy commit SHA ${shortSha}`} onPress={() => void copySha()}>
             {copied
-              ? <Check size={17} color={colors.accentText} />
+              ? <Check size={17} color={colors.secondary} />
               : <Copy size={16} color={colors.text} />}
           </ToolbarButton>
           <ToolbarButton
@@ -410,7 +410,7 @@ export default function CommitScreen() {
                     <GlassSurface cornerRadius={14} intensity={45} style={{ width: 44, height: 44 }}>
                       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
                         {copied
-                          ? <Check size={17} color={colors.accentText} />
+                          ? <Check size={17} color={colors.secondary} />
                           : <Copy size={16} color={colors.text} />}
                       </View>
                     </GlassSurface>
@@ -462,8 +462,8 @@ export default function CommitScreen() {
                   {index > 0 ? <Separator inset={62} /> : null}
                   <ListRow
                     icon={(
-                      <IconSquare tint={colors.accentSoft} size={34}>
-                        <GitCommitHorizontal size={17} color={colors.accentText} />
+                      <IconSquare tint={colors.wash} size={34}>
+                        <GitCommitHorizontal size={17} color={colors.secondary} />
                       </IconSquare>
                     )}
                     title={parent.slice(0, 7)}

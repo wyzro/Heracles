@@ -40,8 +40,8 @@ const BranchRow = memo(function BranchRow({
           paddingHorizontal: 16, paddingVertical: 11,
         }}
       >
-        <IconSquare tint={branch.isDefault ? colors.accentSoft : colors.washStrong} size={34}>
-          <GitBranch size={17} color={branch.isDefault ? colors.accentText : colors.bronze} />
+        <IconSquare tint={branch.isDefault ? colors.wash : colors.washStrong} size={34}>
+          <GitBranch size={17} color={branch.isDefault ? colors.secondary : colors.bronze} />
         </IconSquare>
         <View style={{ flex: 1, marginLeft: 12, paddingRight: 10 }}>
           <Text style={{ ...mono, fontSize: 14.5, color: colors.text }} numberOfLines={2}>

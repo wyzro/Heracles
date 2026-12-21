@@ -44,14 +44,14 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
           key={key}
           accessibilityRole="link"
           onPress={() => openLink(url)}
-          style={{ color: colors.accentText, textDecorationLine: "underline" }}
+          style={{ color: colors.secondary, textDecorationLine: "underline" }}
         >
           {label}
         </Text>,
       );
     } else if (token.startsWith("`")) {
       nodes.push(
-        <Text key={key} style={{ ...mono, fontSize: 13, color: colors.accentText, backgroundColor: colors.wash }}>
+        <Text key={key} style={{ ...mono, fontSize: 13, color: colors.secondary, backgroundColor: colors.wash }}>
           {` ${token.slice(1, -1)} `}
         </Text>,
       );
@@ -169,7 +169,7 @@ const CodeBlock = memo(function CodeBlock({ code, info }: { code: string; info: 
           }}
         >
           {copied ? (
-            <Check size={15} color={colors.accentText} />
+            <Check size={15} color={colors.secondary} />
           ) : (
             <Copy size={14} color={colors.muted} />
           )}
@@ -214,7 +214,7 @@ const CodeBlock = memo(function CodeBlock({ code, info }: { code: string; info: 
               backgroundColor: "transparent",
             }}
           >
-            <Text style={{ ...mono, fontSize: 12, color: colors.accentText }}>Show more</Text>
+            <Text style={{ ...mono, fontSize: 12, color: colors.secondary }}>Show more</Text>
           </Pressable>
         </View>
       ) : null}
@@ -350,7 +350,7 @@ function renderMarkdown(source: string): ReactNode {
         <View key={key++} style={{ marginVertical: 6 }}>
           {items.map((item, index) => (
             <View key={index} style={{ flexDirection: "row", marginBottom: 5, paddingLeft: 4 }}>
-              <Text style={{ width: 24, fontFamily: fonts.bodySemi, fontSize: 14, color: colors.accentText }}>
+              <Text style={{ width: 24, fontFamily: fonts.bodySemi, fontSize: 14, color: colors.secondary }}>
                 {item.checked !== null ? (item.checked ? "✓" : "○") : item.ordered ? `${index + 1}.` : "·"}
               </Text>
               <Text style={{ flex: 1, ...paragraphStyle(), color: item.checked ? colors.muted : colors.secondary }}>

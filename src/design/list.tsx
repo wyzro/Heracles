@@ -21,7 +21,7 @@ import {
   type LayoutChangeEvent,
   type ListRenderItemInfo,
 } from "react-native";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { haptic, useReducedMotion } from "@/design/motion";
 import { colors, fonts, groupHeader as groupHeaderStyle, radius } from "@/design/theme";

@@ -181,7 +181,7 @@ export const PersonRow = memo(function PersonRow({
             <View style={{ marginTop: 2, flexDirection: "row", alignItems: "center" }}>
               <Text style={{ ...mono, fontSize: 12, color: colors.muted }} numberOfLines={1}>@{person.login}</Text>
               {isMutual ? (
-                <Text style={{ marginLeft: 8, fontFamily: fonts.bodySemi, fontSize: 12, color: colors.accentText }}>
+                <Text style={{ marginLeft: 8, fontFamily: fonts.bodySemi, fontSize: 12, color: colors.secondary }}>
                   Mutual
                 </Text>
               ) : null}

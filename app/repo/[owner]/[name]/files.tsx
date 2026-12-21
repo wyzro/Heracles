@@ -39,8 +39,8 @@ function describeEntry(entry: RepoContentEntry): { icon: ReactNode; tint: string
   const iconProps = { size: 17 } as const;
   if (entry.type === "dir") {
     return {
-      icon: <Folder {...iconProps} color={colors.accentText} fill={colors.accentSoft} />,
-      tint: colors.accentSoft,
+      icon: <Folder {...iconProps} color={colors.secondary} fill={colors.wash} />,
+      tint: colors.wash,
       kind: "Folder",
     };
   }
@@ -248,8 +248,8 @@ export default function FilesScreen() {
                 flexDirection: "row", alignItems: "center"
               }}
             >
-              <GitBranch size={13} color={colors.accentText} />
-              <Text style={{ ...mono, marginLeft: 7, fontSize: 12.5, color: colors.accentText }} numberOfLines={1}>
+              <GitBranch size={13} color={colors.secondary} />
+              <Text style={{ ...mono, marginLeft: 7, fontSize: 12.5, color: colors.secondary }} numberOfLines={1}>
                 {branch}
               </Text>
             </View>

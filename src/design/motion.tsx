@@ -12,7 +12,6 @@ import Animated, {
   Easing,
   Extrapolation,
   FadeIn,
-  FadeInDown,
   LinearTransition,
   interpolate,
   runOnJS,
@@ -70,7 +69,7 @@ export function hapticSelection() {
 }
 
 export function Rise({
-  index = 0,
+  index: _index = 0,
   children,
   style,
 }: {

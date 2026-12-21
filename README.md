@@ -1,7 +1,10 @@
 # Heracles
 
-Your GitHub, in your pocket. Light or dark, following your device
-or pinned the way you like it.
+Heracles is an unofficial mobile client for GitHub. Inspect
+repositories and code, follow issues and pull requests, check
+Actions and releases, and keep up with your inbox, all from your
+phone. You sign in with your own token, and it stays on your
+device.
 
 | Home | Profile | Repository | Settings |
 | --- | --- | --- | --- |

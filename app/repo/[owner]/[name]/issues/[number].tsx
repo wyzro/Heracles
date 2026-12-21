@@ -708,7 +708,7 @@ export default function IssueDetail() {
                   ) : issue.state === "open" ? (
                     <CircleCheck size={18} color={colors.merged} />
                   ) : (
-                    <RotateCcw size={18} color={colors.accentText} />
+                    <RotateCcw size={18} color={colors.secondary} />
                   )}
                   <Text
                     style={{

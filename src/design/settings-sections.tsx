@@ -76,7 +76,7 @@ function RateLimitRow({
         </Text>
       </View>
       <View style={{ marginTop: 10, marginLeft: 32, height: 4, borderRadius: 2, backgroundColor: colors.raised, overflow: "hidden" }}>
-        <View style={{ width: `${percent}%`, height: 4, borderRadius: 2, backgroundColor: percent < 10 ? colors.danger : colors.accentText }} />
+        <View style={{ width: `${percent}%`, height: 4, borderRadius: 2, backgroundColor: percent < 10 ? colors.danger : colors.secondary }} />
       </View>
       {reset ? (
         <Text style={{ marginTop: 7, marginLeft: 32, fontFamily: fonts.body, fontSize: 12.5, color: colors.faint }}>
@@ -190,7 +190,7 @@ function AccountSection() {
 
       <Group index={1} header="Keys">
         <ListRow
-          icon={<IconSquare tint={colors.washStrong}><ShieldCheck size={16} color={colors.accentText} /></IconSquare>}
+          icon={<IconSquare tint={colors.washStrong}><ShieldCheck size={16} color={colors.secondary} /></IconSquare>}
           title="Check token"
           subtitle={capability
             ? `${capability.readyCount} of ${capability.totalCount} features ready`
@@ -201,7 +201,7 @@ function AccountSection() {
         />
         <Separator inset={58} />
         <ListRow
-          icon={<IconSquare tint={colors.washStrong}><KeyRound size={16} color={colors.accentText} /></IconSquare>}
+          icon={<IconSquare tint={colors.washStrong}><KeyRound size={16} color={colors.secondary} /></IconSquare>}
           title="Fine grained token"
           subtitle={isPreview ? undefined : "Tap to replace without signing out"}
           value={isPreview ? "None" : "Active"}
