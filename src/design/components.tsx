@@ -586,7 +586,7 @@ export function PrimaryButton({
       disabled={inactive}
       onPress={onPress}
       style={{
-        minHeight: 52, paddingVertical: 10, paddingHorizontal: 44, borderRadius: 999,
+        minHeight: 48, paddingVertical: 8, paddingHorizontal: 40, borderRadius: 14,
         flexDirection: "row", alignItems: "center", justifyContent: "center",
         backgroundColor: dimmed ? colors.glassStrong : colors.accent,
         borderWidth: 1,
@@ -603,7 +603,7 @@ export function PrimaryButton({
         <ButtonStatusIcon loading={loading} success={success} color={colors.onAccent} />
       </View>
       <Text numberOfLines={1} style={{
-        fontFamily: fonts.bodySemi, fontSize: 16.5,
+        fontFamily: fonts.bodySemi, fontSize: 15.5,
         letterSpacing: -0.2, color: dimmed ? colors.faint : colors.onAccent,
       }}>
         {text}

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  ActivityIndicator, Linking, Modal, Platform, Pressable, Text, TextInput, View,
+  ActivityIndicator, Linking, Platform, Pressable, Text, TextInput, View,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -34,6 +34,7 @@ import { useTheme, type ThemePreference } from "@/lib/theme";
 import { getUpdateInfo } from "@/lib/updates";
 import type { SettingsSectionId } from "@/design/settings-catalog";
 import { ConfirmRow, OptionGroup, ToggleRow } from "@/design/settings-primitives";
+import { Dialog, DialogButton } from "@/design/dialog";
 
 const TOKENS_URL = "https://github.com/settings/tokens";
 const CLASSIC_URL =
@@ -304,127 +305,62 @@ function AccountSection() {
           onPress={() => setConfirmingSignOut(true)}
         />
       </Group>
-      <Modal
-        visible={replacingKey}
-        transparent
-        animationType="fade"
-        onRequestClose={() => { if (!replaceBusy) setReplacingKey(false); }}
-      >
-        <View style={{ flex: 1, justifyContent: "center", paddingHorizontal: 28, backgroundColor: "rgba(0,0,0,0.45)" }}>
-          <View style={{ borderRadius: 24, padding: 24, backgroundColor: colors.panel }}>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 19, color: colors.text }}>
-              Replace main key
-            </Text>
-            <Text style={{ marginTop: 6, fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.muted }}>
-              Paste the new fine-grained token for @{user.login}. It is checked before it replaces the old key.
-            </Text>
-            <TextInput
-              accessibilityLabel="New fine-grained token"
-              value={newKey}
-              onChangeText={setNewKey}
-              placeholder="github_pat_..."
-              placeholderTextColor={colors.faint}
-              autoCapitalize="none"
-              autoCorrect={false}
-              secureTextEntry
-              style={{
-                marginTop: 18, minHeight: 52, borderRadius: 16, paddingHorizontal: 16,
-                backgroundColor: colors.raised, color: colors.text,
-                fontFamily: fonts.body, fontSize: 15,
-              }}
-            />
-            {replaceError ? (
-              <Text style={{ marginTop: 12, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.danger }}>
-                {replaceError}
-              </Text>
-            ) : null}
-            <View style={{ marginTop: 20, gap: 10 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Save new key"
-                disabled={replaceBusy || newKey.trim().length < 10}
-                onPress={() => void handleReplaceKey()}
-                style={({ pressed }) => ({
-                  minHeight: 52, borderRadius: 16, alignItems: "center", justifyContent: "center",
-                  backgroundColor: colors.accent,
-                  opacity: pressed || replaceBusy || newKey.trim().length < 10 ? 0.6 : 1,
-                })}
-              >
-                {replaceBusy ? (
-                  <ActivityIndicator color={colors.onAccent} />
-                ) : (
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.onAccent }}>
-                    Check and save
-                  </Text>
-                )}
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Cancel"
-                disabled={replaceBusy}
-                onPress={() => setReplacingKey(false)}
-                style={({ pressed }) => ({
-                  minHeight: 52, borderRadius: 16, alignItems: "center", justifyContent: "center",
-                  backgroundColor: pressed ? colors.glassPressed : colors.raised,
-                })}
-              >
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.text }}>Cancel</Text>
-              </Pressable>
-            </View>
-          </View>
+      <Dialog visible={replacingKey} closeDisabled={replaceBusy} onClose={() => setReplacingKey(false)}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 17, color: colors.text, paddingRight: 36 }}>
+          Replace main key
+        </Text>
+        <Text style={{ marginTop: 5, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.muted }}>
+          Paste the new fine-grained token for @{user.login}. It is checked before it replaces the old key.
+        </Text>
+        <TextInput
+          accessibilityLabel="New fine-grained token"
+          value={newKey}
+          onChangeText={setNewKey}
+          placeholder="github_pat_..."
+          placeholderTextColor={colors.faint}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+          style={{
+            marginTop: 16, minHeight: 46, borderRadius: 12, paddingHorizontal: 14,
+            backgroundColor: colors.raised, color: colors.text,
+            fontFamily: fonts.body, fontSize: 14.5,
+          }}
+        />
+        {replaceError ? (
+          <Text style={{ marginTop: 10, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.danger }}>
+            {replaceError}
+          </Text>
+        ) : null}
+        <View style={{ marginTop: 16 }}>
+          <DialogButton
+            label="Check and save"
+            busy={replaceBusy}
+            disabled={newKey.trim().length < 10}
+            onPress={() => void handleReplaceKey()}
+          />
         </View>
-      </Modal>
-      <Modal
-        visible={confirmingSignOut}
-        transparent
-        animationType="fade"
-        onRequestClose={() => { if (!signingOut) setConfirmingSignOut(false); }}
-      >
-        <View style={{ flex: 1, justifyContent: "center", paddingHorizontal: 28, backgroundColor: "rgba(0,0,0,0.45)" }}>
-          <View style={{ borderRadius: 24, padding: 24, backgroundColor: colors.panel, alignItems: "center" }}>
-            <Avatar uri={user.avatarUrl} login={user.login} size={64} />
-            <Text style={{ marginTop: 16, fontFamily: fonts.bodySemi, fontSize: 19, color: colors.text }}>
-              {isPreview ? "Exit preview?" : "Sign out?"}
-            </Text>
-            <Text style={{ marginTop: 6, textAlign: "center", fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.muted }}>
-              {user.name ?? user.login} (@{user.login})
-              {isPreview ? " Sample data will be cleared." : " Your keys will be removed from this device."}
-            </Text>
-            <View style={{ marginTop: 24, alignSelf: "stretch", gap: 10 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={isPreview ? "Exit preview" : "Sign out"}
-                disabled={signingOut}
-                onPress={() => void handleSignOut()}
-                style={({ pressed }) => ({
-                  minHeight: 52, borderRadius: 16, alignItems: "center", justifyContent: "center",
-                  backgroundColor: colors.danger, opacity: pressed || signingOut ? 0.75 : 1,
-                })}
-              >
-                {signingOut ? (
-                  <ActivityIndicator color={colors.onAccent} />
-                ) : (
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.onAccent }}>
-                    {isPreview ? "Exit preview" : "Sign out"}
-                  </Text>
-                )}
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Cancel"
-                disabled={signingOut}
-                onPress={() => setConfirmingSignOut(false)}
-                style={({ pressed }) => ({
-                  minHeight: 52, borderRadius: 16, alignItems: "center", justifyContent: "center",
-                  backgroundColor: pressed ? colors.glassPressed : colors.raised,
-                })}
-              >
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.text }}>Cancel</Text>
-              </Pressable>
-            </View>
-          </View>
+      </Dialog>
+      <Dialog visible={confirmingSignOut} closeDisabled={signingOut} onClose={() => setConfirmingSignOut(false)}>
+        <View style={{ alignItems: "center", paddingTop: 4 }}>
+          <Avatar uri={user.avatarUrl} login={user.login} size={52} />
+          <Text style={{ marginTop: 12, fontFamily: fonts.bodySemi, fontSize: 17, color: colors.text }}>
+            {isPreview ? "Exit preview?" : "Sign out?"}
+          </Text>
+          <Text style={{ marginTop: 5, textAlign: "center", fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.muted }}>
+            {user.name ?? user.login} (@{user.login})
+            {isPreview ? " Sample data will be cleared." : " Your keys will be removed from this device."}
+          </Text>
         </View>
-      </Modal>
+        <View style={{ marginTop: 18 }}>
+          <DialogButton
+            label={isPreview ? "Exit preview" : "Sign out"}
+            tone="danger"
+            busy={signingOut}
+            onPress={() => void handleSignOut()}
+          />
+        </View>
+      </Dialog>
     </View>
   );
 }

@@ -84,7 +84,7 @@ export function ConfirmRow({
           disabled={busy}
           onPress={onConfirm}
           style={({ pressed }) => ({
-            flex: 1, minHeight: 46, borderRadius: 14,
+            flex: 1, minHeight: 44, borderRadius: 12,
             alignItems: "center", justifyContent: "center",
             backgroundColor: pressed ? colors.raisedStrong : colors.stamp,
             opacity: busy ? 0.5 : 1,
@@ -100,7 +100,7 @@ export function ConfirmRow({
           disabled={busy}
           onPress={onCancel}
           style={({ pressed }) => ({
-            width: 46, height: 46, borderRadius: 14, marginLeft: 10,
+            width: 44, height: 44, borderRadius: 12, marginLeft: 8,
             alignItems: "center", justifyContent: "center",
             backgroundColor: pressed ? colors.glassPressed : colors.glassStrong,
             borderWidth: 1, borderColor: colors.glassBorder,

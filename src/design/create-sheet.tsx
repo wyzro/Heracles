@@ -166,7 +166,7 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
                     autoCorrect={false}
                     keyboardType="url"
                     style={{
-                      minHeight: 50, borderRadius: radius.md, paddingHorizontal: 16,
+                      minHeight: 46, borderRadius: radius.md, paddingHorizontal: 14,
                       backgroundColor: colors.wash, fontSize: 15.5, color: colors.text,
                       fontFamily: fonts.body,
                     }}
@@ -180,11 +180,11 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
                     accessibilityRole="button"
                     onPress={openLink}
                     style={{
-                      marginTop: 12, minHeight: 50, borderRadius: radius.pill,
+                      marginTop: 12, minHeight: 44, borderRadius: 12,
                       backgroundColor: colors.accent, alignItems: "center", justifyContent: "center",
                     }}
                   >
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.onAccent }}>Open</Text>
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.onAccent }}>Open</Text>
                   </Pressable>
                 </View>
               ) : null}
@@ -223,7 +223,7 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
                       placeholder="Issue title"
                       placeholderTextColor={colors.faint}
                       style={{
-                        marginTop: 10, minHeight: 50, borderRadius: radius.md, paddingHorizontal: 16,
+                        marginTop: 10, minHeight: 46, borderRadius: radius.md, paddingHorizontal: 14,
                         backgroundColor: colors.wash, fontSize: 15.5, color: colors.text,
                         fontFamily: fonts.bodySemi,
                       }}
@@ -250,7 +250,7 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
                       accessibilityState={{ disabled: !repo || !title.trim() }}
                       onPress={() => void submitIssue()}
                       style={{
-                        marginTop: 12, minHeight: 50, borderRadius: radius.pill,
+                        marginTop: 12, minHeight: 44, borderRadius: 12,
                         backgroundColor: repo && title.trim() ? colors.accent : colors.washStrong,
                         alignItems: "center", justifyContent: "center",
                       }}
@@ -259,7 +259,7 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
                         <ActivityIndicator color={colors.onAccent} />
                       ) : (
                         <Text style={{
-                          fontFamily: fonts.bodyBold, fontSize: 15.5,
+                          fontFamily: fonts.bodySemi, fontSize: 15,
                           color: repo && title.trim() ? colors.onAccent : colors.muted,
                         }}>
                           Create issue

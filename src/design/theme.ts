@@ -30,6 +30,7 @@ export interface Palette {
   onAccent: string;
   bronze: string;
   danger: string;
+  onDanger: string;
   dangerSoft: string;
   line: string;
   lineStrong: string;
@@ -100,6 +101,7 @@ export const darkPalette: Palette = {
   onAccent: "#12160A",
   bronze: "#A8B4C6",
   danger: "#E0A3AE",
+  onDanger: "#2A0F16",
   dangerSoft: "rgba(224,163,174,0.13)",
   line: "rgba(196,212,238,0.10)",
   lineStrong: "rgba(203,215,240,0.22)",
@@ -170,6 +172,7 @@ export const lightPalette: Palette = {
   onAccent: "#141A08",
   bronze: "#6B7563",
   danger: "#A93447",
+  onDanger: "#FFF7F8",
   dangerSoft: "rgba(169,52,71,0.10)",
   line: "rgba(28,36,24,0.08)",
   lineStrong: "rgba(28,36,24,0.18)",

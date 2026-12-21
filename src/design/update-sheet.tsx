@@ -38,10 +38,10 @@ export function LaunchUpdateCheck() {
       <View style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: "flex-end", padding: 16, paddingBottom: Math.max(insets.bottom, 16) }}>
         <Rise>
           <GlassSurface cornerRadius={28} intensity={80}>
-            <View style={{ padding: 22 }}>
+            <View style={{ padding: 18 }}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Sparkles size={20} color={colors.secondary} />
-                <Text style={{ marginLeft: 10, flex: 1, fontFamily: fonts.bodyBold, fontSize: 22, letterSpacing: -0.4, color: colors.text }}>
+                <Text style={{ marginLeft: 10, flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: -0.3, color: colors.text }}>
                   {ready ? "Update ready" : "New version"}
                 </Text>
                 <Pressable
@@ -49,7 +49,7 @@ export function LaunchUpdateCheck() {
                   accessibilityLabel="Dismiss update"
                   onPress={() => setDismissed(true)}
                   style={({ pressed }) => ({
-                    width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center",
+                    width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center",
                     backgroundColor: pressed ? colors.glassPressed : "transparent",
                     transform: [{ scale: pressed ? 0.94 : 1 }],
                   })}
@@ -62,7 +62,7 @@ export function LaunchUpdateCheck() {
                   ? "Restart to apply it."
                   : `Heracles ${nativeRelease?.version} is available on GitHub Releases.`}
               </Text>
-              <View style={{ marginTop: 18 }}>
+              <View style={{ marginTop: 14 }}>
                 <PrimaryButton
                   label={ready ? "Restart now" : "View release"}
                   onPress={() => {
@@ -159,7 +159,7 @@ export function UpdateSettingsRows() {
             onPress={() => void runCheck()}
             android_ripple={{ color: colors.glassPressed }}
             style={{
-              minHeight: 48, paddingVertical: 10, borderRadius: 14, flexDirection: "row",
+              minHeight: 44, paddingVertical: 8, borderRadius: 12, flexDirection: "row",
               alignItems: "center", justifyContent: "center",
               backgroundColor: colors.glassStrong,
               borderWidth: 1, borderColor: colors.glassBorder,

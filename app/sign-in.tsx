@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import {
   Bell, Check, ChevronRight, CircleCheck, Copy, ExternalLink, KeyRound,
-  ShieldCheck, TriangleAlert,
+  ShieldCheck, TriangleAlert, X,
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -482,7 +482,7 @@ export default function SignIn() {
             accessibilityLabel="Preview with sample data"
             onPress={handlePreview}
             style={({ pressed }) => ({
-              minHeight: 52, alignItems: "center", justifyContent: "center",
+              minHeight: 46, alignItems: "center", justifyContent: "center",
               opacity: pressed ? 0.55 : 1,
             })}
           >
@@ -543,12 +543,12 @@ export default function SignIn() {
                   accessibilityLabel="Close"
                   onPress={() => setReportOpen(false)}
                   style={({ pressed }) => ({
-                    width: 40, height: 40, borderRadius: 20,
+                    width: 34, height: 34, borderRadius: 17,
                     alignItems: "center", justifyContent: "center",
                     backgroundColor: pressed ? colors.wash : colors.raised,
                   })}
                 >
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.text }}>✕</Text>
+                  <X size={16} color={colors.secondary} strokeWidth={2.2} />
                 </Pressable>
               </View>
               <ScrollView style={{ marginTop: 8 }}>
