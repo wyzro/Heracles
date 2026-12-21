@@ -172,7 +172,7 @@ function AccountSection() {
       {isPreview ? <PreviewBanner /> : null}
       <Group index={0} header="Profile">
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14 }}>
-          <Avatar uri={user.avatarUrl} login={user.login} size={52} />
+          <Avatar uri={user.avatarUrl} login={user.login} size={56} />
           <View style={{ marginLeft: 14, flex: 1 }}>
             <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 18, letterSpacing: -0.3, color: colors.text }}>
               {user.name ?? user.login}
@@ -343,16 +343,16 @@ function AccountSection() {
       </Dialog>
       <Dialog visible={confirmingSignOut} closeDisabled={signingOut} onClose={() => setConfirmingSignOut(false)}>
         <View style={{ alignItems: "center", paddingTop: 4 }}>
-          <Avatar uri={user.avatarUrl} login={user.login} size={52} />
-          <Text style={{ marginTop: 12, fontFamily: fonts.bodySemi, fontSize: 17, color: colors.text }}>
+          <Avatar uri={user.avatarUrl} login={user.login} size={56} />
+          <Text style={{ marginTop: 14, fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 23, letterSpacing: -0.3, textAlign: "center", color: colors.text }}>
             {isPreview ? "Exit preview?" : "Sign out?"}
           </Text>
-          <Text style={{ marginTop: 5, textAlign: "center", fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.muted }}>
+          <Text style={{ marginTop: 6, textAlign: "center", fontFamily: fonts.body, fontSize: 14, lineHeight: 20, paddingHorizontal: 4, color: colors.muted }}>
             {user.name ?? user.login} (@{user.login})
             {isPreview ? " Sample data will be cleared." : " Your keys will be removed from this device."}
           </Text>
         </View>
-        <View style={{ marginTop: 18, flexDirection: "row", gap: 10 }}>
+        <View style={{ marginTop: 20, flexDirection: "row", gap: 12 }}>
           <DialogButton
             label="Cancel"
             tone="secondary"

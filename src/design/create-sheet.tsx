@@ -1,15 +1,13 @@
 import { useState } from "react";
 import {
-  ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View,
+  Pressable, ScrollView, Text, TextInput, View,
 } from "react-native";
-import Animated, {
-  FadeIn, FadeOut, SlideInDown, SlideOutDown,
-} from "react-native-reanimated";
 import { useRouter, type Href } from "expo-router";
-import { CircleDot, FileCode2, Link2, Plus, Search, X } from "lucide-react-native";
+import { ChevronRight, CircleDot, FileCode2, Link2, Plus, Search } from "lucide-react-native";
 
-import { GlassSurface } from "@/design/components";
-import { haptic, useReducedMotion } from "@/design/motion";
+import { DialogButton } from "@/design/dialog";
+import { BottomSheet, SheetActions } from "@/design/sheet";
+import { haptic } from "@/design/motion";
 import { colors, fonts, radius } from "@/design/theme";
 import { describeError } from "@/github/errors";
 import { useCreateIssue, useOwnRepositories } from "@/lib/queries";
@@ -69,19 +67,21 @@ function SheetRow({
       onPress={onPress}
       style={({ pressed }) => ({
         flexDirection: "row", alignItems: "center", gap: 14,
-        minHeight: 56, paddingHorizontal: 16, borderRadius: radius.md,
-        backgroundColor: pressed ? colors.wash : "transparent",
+        minHeight: 58, paddingHorizontal: 20,
+        backgroundColor: pressed ? colors.washFaint : "transparent",
       })}
     >
-      <Icon size={21} color={colors.secondary} strokeWidth={2} />
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.text }}>{title}</Text>
+      <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.wash }}>
+        <Icon size={19} color={colors.secondary} strokeWidth={2} />
+      </View>
+      <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, color: colors.text }}>{title}</Text>
+      <ChevronRight size={18} color={colors.faint} strokeWidth={2} />
     </Pressable>
   );
 }
 
 export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
-  const reduced = useReducedMotion();
   const [step, setStep] = useState<SheetStep>("menu");
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -119,42 +119,24 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
     }
   };
 
-  if (!open) return null;
+  const sheetTitle = step === "menu" ? "Create" : step === "link" ? "Open link" : "New issue";
   return (
-    <Modal transparent animationType="none" onRequestClose={close}>
-      <Animated.View
-        entering={reduced ? undefined : FadeIn.duration(180)}
-        exiting={reduced ? undefined : FadeOut.duration(150)}
-        style={{ flex: 1, backgroundColor: colors.scrim }}
-      >
-        <Pressable accessibilityLabel="Close" style={{ flex: 1 }} onPress={close} />
-        <Animated.View
-          entering={reduced ? undefined : SlideInDown.duration(220)}
-          exiting={reduced ? undefined : SlideOutDown.duration(200)}
-          style={{ paddingHorizontal: 12, paddingBottom: 12 }}
-        >
-          <GlassSurface cornerRadius={radius.sheet} intensity={64}>
-            <View style={{ padding: 12, paddingBottom: 16 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingTop: 4, paddingBottom: 8 }}>
-                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 17, letterSpacing: -0.3, color: colors.text }}>
-                  {step === "menu" ? "Create" : step === "link" ? "Open link" : "New issue"}
-                </Text>
-                <Pressable accessibilityLabel="Close" hitSlop={10} onPress={close}>
-                  <X size={20} color={colors.muted} />
-                </Pressable>
-              </View>
-
+    <BottomSheet visible={open} title={sheetTitle} onClose={close}>
               {step === "menu" ? (
                 <View>
                   <SheetRow Icon={CircleDot} title="New issue" onPress={() => setStep("issue")} />
+                  <View style={{ height: 1, marginLeft: 70, backgroundColor: colors.line }} />
                   <SheetRow Icon={FileCode2} title="New gist" onPress={() => go("/gists/new" as Href)} />
+                  <View style={{ height: 1, marginLeft: 70, backgroundColor: colors.line }} />
                   <SheetRow Icon={Search} title="Search GitHub" onPress={() => go("/search" as Href)} />
+                  <View style={{ height: 1, marginLeft: 70, backgroundColor: colors.line }} />
                   <SheetRow Icon={Link2} title="Open a link" onPress={() => setStep("link")} />
                 </View>
               ) : null}
 
               {step === "link" ? (
-                <View style={{ paddingHorizontal: 8 }}>
+                <View>
+                  <View style={{ paddingHorizontal: 20 }}>
                   <TextInput
                     autoFocus
                     value={link}
@@ -176,22 +158,17 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
                       {linkError}
                     </Text>
                   ) : null}
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={openLink}
-                    style={{
-                      marginTop: 12, minHeight: 44, borderRadius: 12,
-                      backgroundColor: colors.accent, alignItems: "center", justifyContent: "center",
-                    }}
-                  >
-                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.onAccent }}>Open</Text>
-                  </Pressable>
+                  </View>
+                  <SheetActions>
+                    <DialogButton label="Cancel" tone="secondary" onPress={() => setStep("menu")} />
+                    <DialogButton label="Open" onPress={openLink} />
+                  </SheetActions>
                 </View>
               ) : null}
 
               {step === "issue" ? (
                 <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 430 }}>
-                  <View style={{ paddingHorizontal: 8 }}>
+                  <View style={{ paddingHorizontal: 20 }}>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
                       {ownRepos.map((item) => {
                         const selected = repo?.name === item.name && repo?.owner === item.ownerLogin;
@@ -245,34 +222,13 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
                         {error}
                       </Text>
                     ) : null}
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ disabled: !repo || !title.trim() }}
-                      onPress={() => void submitIssue()}
-                      style={{
-                        marginTop: 12, minHeight: 44, borderRadius: 12,
-                        backgroundColor: repo && title.trim() ? colors.accent : colors.washStrong,
-                        alignItems: "center", justifyContent: "center",
-                      }}
-                    >
-                      {createIssue.isPending ? (
-                        <ActivityIndicator color={colors.onAccent} />
-                      ) : (
-                        <Text style={{
-                          fontFamily: fonts.bodySemi, fontSize: 15,
-                          color: repo && title.trim() ? colors.onAccent : colors.muted,
-                        }}>
-                          Create issue
-                        </Text>
-                      )}
-                    </Pressable>
                   </View>
+                  <SheetActions>
+                    <DialogButton label="Cancel" tone="secondary" disabled={createIssue.isPending} onPress={() => setStep("menu")} />
+                    <DialogButton label="Create issue" busy={createIssue.isPending} disabled={!repo || !title.trim()} onPress={() => void submitIssue()} />
+                  </SheetActions>
                 </ScrollView>
               ) : null}
-            </View>
-          </GlassSurface>
-        </Animated.View>
-      </Animated.View>
-    </Modal>
+    </BottomSheet>
   );
 }

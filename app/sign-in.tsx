@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Linking, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import {
   Bell, Check, ChevronRight, CircleCheck, Copy, ExternalLink, KeyRound,
-  ShieldCheck, TriangleAlert, X,
+  ShieldCheck, TriangleAlert,
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,6 +18,8 @@ import {
   checkCapabilities, detectTokenKind, type CapabilityReport,
 } from "@/github/capabilities";
 import { CapabilityReportView } from "@/design/token-check";
+import { DialogButton } from "@/design/dialog";
+import { BottomSheet, SheetActions } from "@/design/sheet";
 import { cacheReport } from "@/lib/capability-cache";
 import { AccountMismatchError, useSession } from "@/lib/session";
 import { useThemeScheme } from "@/lib/theme";
@@ -520,59 +522,31 @@ export default function SignIn() {
             organization repository, an owner may also need to approve the key first.
           </DisclosureRow>
         </Group>
-        <Modal
+        <BottomSheet
           visible={reportOpen && report !== null}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setReportOpen(false)}
+          title="What this key can do"
+          onClose={() => setReportOpen(false)}
         >
-          <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.45)" }}>
-            <View
-              style={{
-                maxHeight: "88%", borderTopLeftRadius: 28, borderTopRightRadius: 28,
-                paddingTop: 12, paddingBottom: insets.bottom + 16,
-                backgroundColor: colors.bg,
-              }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 20 }}>
-                <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 18, color: colors.text }}>
-                  What this key can do
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Close"
-                  onPress={() => setReportOpen(false)}
-                  style={({ pressed }) => ({
-                    width: 34, height: 34, borderRadius: 17,
-                    alignItems: "center", justifyContent: "center",
-                    backgroundColor: pressed ? colors.wash : colors.raised,
-                  })}
-                >
-                  <X size={16} color={colors.secondary} strokeWidth={2.2} />
-                </Pressable>
-              </View>
-              <ScrollView style={{ marginTop: 8 }}>
-                {report ? (
-                  <CapabilityReportView
-                    report={report}
-                    checking={checking}
-                    onRecheck={() => void handleCheck()}
-                    compact
-                  />
-                ) : null}
-              </ScrollView>
-              <View style={{ paddingHorizontal: 16, marginTop: 14 }}>
-                <PrimaryButton
-                  label={signedIn ? "Signed in" : "Sign in"}
-                  onPress={() => void handleSignIn()}
-                  disabled={!canSubmit}
-                  loading={busy}
-                  success={signedIn}
-                />
-              </View>
-            </View>
-          </View>
-        </Modal>
+          <ScrollView>
+            {report ? (
+              <CapabilityReportView
+                report={report}
+                checking={checking}
+                onRecheck={() => void handleCheck()}
+                compact
+              />
+            ) : null}
+          </ScrollView>
+          <SheetActions>
+            <DialogButton label="Close" tone="secondary" onPress={() => setReportOpen(false)} />
+            <DialogButton
+              label={signedIn ? "Signed in" : "Sign in"}
+              disabled={!canSubmit}
+              busy={busy}
+              onPress={() => void handleSignIn()}
+            />
+          </SheetActions>
+        </BottomSheet>
       </ScrollView>
     </View>
   );

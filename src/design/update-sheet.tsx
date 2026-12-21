@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Linking, Modal, Pressable, Text, View } from "react-native";
-import { ChevronRight, RefreshCw, Sparkles, X } from "lucide-react-native";
+import { Linking, Pressable, Text, View } from "react-native";
+import { ChevronRight, RefreshCw } from "lucide-react-native";
 
-import { ButtonStatusIcon, GlassSurface, ListRow, PrimaryButton, Separator } from "@/design/components";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DisclosureChevron, Expandable, Rise } from "@/design/motion";
+import { ButtonStatusIcon, ListRow, PrimaryButton, Separator } from "@/design/components";
+import { DialogButton } from "@/design/dialog";
+import { BottomSheet, SheetActions } from "@/design/sheet";
+import { DisclosureChevron, Expandable } from "@/design/motion";
 import { colors, fonts } from "@/design/theme";
 import {
   applyUpdate, checkAndDownload, checkNativeRelease, getUpdateInfo,
@@ -12,7 +13,6 @@ import {
 } from "@/lib/updates";
 
 export function LaunchUpdateCheck() {
-  const insets = useSafeAreaInsets();
   const [ready, setReady] = useState(false);
   const [nativeRelease, setNativeRelease] = useState<NativeRelease | null>(null);
   const [dismissed, setDismissed] = useState(false);
@@ -34,48 +34,23 @@ export function LaunchUpdateCheck() {
   if (dismissed || (!ready && !nativeRelease)) return null;
 
   return (
-    <Modal transparent animationType="fade" visible onRequestClose={() => setDismissed(true)}>
-      <View style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: "flex-end", padding: 16, paddingBottom: Math.max(insets.bottom, 16) }}>
-        <Rise>
-          <GlassSurface cornerRadius={28} intensity={80}>
-            <View style={{ padding: 18 }}>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <Sparkles size={20} color={colors.secondary} />
-                <Text style={{ marginLeft: 10, flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: -0.3, color: colors.text }}>
-                  {ready ? "Update ready" : "New version"}
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Dismiss update"
-                  onPress={() => setDismissed(true)}
-                  style={({ pressed }) => ({
-                    width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center",
-                    backgroundColor: pressed ? colors.glassPressed : "transparent",
-                    transform: [{ scale: pressed ? 0.94 : 1 }],
-                  })}
-                >
-                  <X size={18} color={colors.secondary} />
-                </Pressable>
-              </View>
-              <Text style={{ marginTop: 8, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.secondary }}>
-                {ready
-                  ? "Restart to apply it."
-                  : `Heracles ${nativeRelease?.version} is available on GitHub Releases.`}
-              </Text>
-              <View style={{ marginTop: 14 }}>
-                <PrimaryButton
-                  label={ready ? "Restart now" : "View release"}
-                  onPress={() => {
-                    if (ready) void applyUpdate();
-                    else if (nativeRelease) void Linking.openURL(nativeRelease.url);
-                  }}
-                />
-              </View>
-            </View>
-          </GlassSurface>
-        </Rise>
-      </View>
-    </Modal>
+    <BottomSheet visible title={ready ? "Update ready" : "New version"} onClose={() => setDismissed(true)}>
+      <Text style={{ paddingHorizontal: 20, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.secondary }}>
+        {ready
+          ? "Restart to apply it."
+          : `Heracles ${nativeRelease?.version} is available on GitHub Releases.`}
+      </Text>
+      <SheetActions>
+        <DialogButton label="Later" tone="secondary" onPress={() => setDismissed(true)} />
+        <DialogButton
+          label={ready ? "Restart now" : "View release"}
+          onPress={() => {
+            if (ready) void applyUpdate();
+            else if (nativeRelease) void Linking.openURL(nativeRelease.url);
+          }}
+        />
+      </SheetActions>
+    </BottomSheet>
   );
 }
 
