@@ -12,7 +12,7 @@ import {
 } from "@/design/components";
 import {
   ContributionGraph, RecentActivitySummary, RepoMiniRow,
-  SectionEmpty, SectionPanel, SectionSkeleton,
+  SectionEmpty, SectionHeader, SectionPanel, SectionSkeleton,
 } from "@/design/dashboard";
 import { CountUp, Rise, hapticSelection } from "@/design/motion";
 import { colors, fonts, mono, radius } from "@/design/theme";
@@ -348,11 +348,12 @@ export default function Profile() {
           </Group>
         </>
       ) : (
-        <View style={{ marginTop: 16 }}>
+        <View>
+          <SectionHeader title="Contributions" />
           {graph.isPending ? (
             <SectionSkeleton rows={2} />
           ) : graph.data?.calendar ? (
-            <ContributionGraph calendar={graph.data.calendar} compact />
+            <ContributionGraph calendar={graph.data.calendar} />
           ) : recentActivity.isPending ? (
             <SectionSkeleton rows={2} />
           ) : recentActivity.isError || !recentActivity.data ? (

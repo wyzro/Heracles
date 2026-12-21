@@ -268,7 +268,7 @@ export default function UserDetail() {
             {graph.isPending ? (
               <SectionSkeleton rows={2} />
             ) : graph.data?.calendar ? (
-              <ContributionGraph calendar={graph.data.calendar} compact />
+              <ContributionGraph calendar={graph.data.calendar} />
             ) : recentActivity.isPending ? (
               <SectionSkeleton rows={2} />
             ) : recentActivity.isError || !recentActivity.data ? (
