@@ -294,7 +294,11 @@ export function ScreenScaffold({
 
       <View
         pointerEvents="box-none"
-        style={{ position: "absolute", top: 0, left: 0, right: 0, height: navHeight }}
+        style={{
+          position: "absolute", top: 0, left: 0, right: 0, height: navHeight,
+          backgroundColor: colors.bg,
+          borderBottomWidth: 1, borderBottomColor: colors.separator,
+        }}
       >
         <View
           pointerEvents="box-none"

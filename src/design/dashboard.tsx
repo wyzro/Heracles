@@ -308,35 +308,49 @@ const CELL_GAP = 3;
 
 export const ContributionGraph = memo(function ContributionGraph({
   calendar,
-  compact = false,
 }: {
   calendar: ContributionCalendar;
-  compact?: boolean;
 }) {
   useThemeScheme();
-  const cell = compact ? 7 : CELL;
-  const gap = compact ? 2 : CELL_GAP;
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrolledRef = useRef(false);
+  const monthLabels: { index: number; label: string }[] = [];
+  let previousMonth = "";
+  calendar.weeks.forEach((week, index) => {
+    const first = week[0];
+    if (!first) return;
+    const month = new Date(`${first.date}T00:00:00`).toLocaleDateString("en-US", {
+      month: "short",
+    });
+    if (month !== previousMonth) {
+      previousMonth = month;
+      const last = monthLabels[monthLabels.length - 1];
+      if (!last || index - last.index >= 3) monthLabels.push({ index, label: month });
+    }
+  });
+  const graphWidth = calendar.weeks.length * (CELL + CELL_GAP) - CELL_GAP;
   return (
-    <SectionPanel>
-      <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
-        <View style={{ flexDirection: "row", alignItems: "baseline" }}>
-          <Text style={{ ...mono, fontSize: 17, fontFamily: fonts.monoBold, color: colors.open }}>
-            {formatCount(calendar.total)}
-          </Text>
-          <Text style={{ marginLeft: 7, fontFamily: fonts.body, fontSize: 13.5, color: colors.muted }}>
-            contributions in the last year
-          </Text>
-        </View>
-        <View style={{ flexDirection: "row", marginTop: 12 }}>
-          <View style={{ width: 28, paddingTop: 18, gap }}>
+    <View style={{ marginHorizontal: 20 }}>
+      <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.muted }}>
+        <Text style={{ fontFamily: fonts.bodySemi, color: colors.text }}>
+          {formatCount(calendar.total)}
+        </Text>
+        {" contributions in the last year"}
+      </Text>
+      <View
+        style={{
+          marginTop: 10, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10,
+          borderWidth: 1, borderColor: colors.separator, borderRadius: 6,
+        }}
+      >
+        <View style={{ flexDirection: "row" }}>
+          <View style={{ width: 26, paddingTop: 18, gap: CELL_GAP }}>
             {["", "Mon", "", "Wed", "", "Fri", ""].map((label, index) => (
               <Text
                 key={index}
                 style={{
-                  height: cell, fontFamily: fonts.body, fontSize: 9,
-                  lineHeight: cell, color: colors.faint,
+                  height: CELL, fontFamily: fonts.body, fontSize: 9,
+                  lineHeight: CELL, color: colors.faint,
                 }}
               >
                 {label}
@@ -345,64 +359,54 @@ export const ContributionGraph = memo(function ContributionGraph({
           </View>
           <ScrollView
             ref={scrollRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          onContentSizeChange={() => {
-            if (!scrolledRef.current) {
-              scrolledRef.current = true;
-              scrollRef.current?.scrollToEnd({ animated: false });
-            }
-          }}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            onContentSizeChange={() => {
+              if (!scrolledRef.current) {
+                scrolledRef.current = true;
+                scrollRef.current?.scrollToEnd({ animated: false });
+              }
+            }}
             style={{ flex: 1 }}
             accessibilityLabel={`${calendar.total} contributions in the last year`}
           >
-            <View>
-              <View style={{ flexDirection: "row", gap, height: 16 }}>
-                {calendar.weeks.map((week, weekIndex) => {
-                  const first = week[0];
-                  const month = first
-                    ? new Date(`${first.date}T00:00:00`).toLocaleDateString("en-GB", { month: "short" })
-                    : "";
-                  const previous = calendar.weeks[weekIndex - 1]?.[0];
-                  const previousMonth = previous
-                    ? new Date(`${previous.date}T00:00:00`).toLocaleDateString("en-GB", { month: "short" })
-                    : "";
-                  return (
-                    <Text
-                      key={weekIndex}
-                      numberOfLines={1}
-                      style={{
-                        width: cell, fontFamily: fonts.body, fontSize: 9,
-                        color: colors.faint, overflow: "visible",
-                      }}
-                    >
-                      {month !== previousMonth ? month : ""}
-                    </Text>
-                  );
-                })}
-              </View>
-              <View style={{ flexDirection: "row", gap }}>
-            {calendar.weeks.map((week, weekIndex) => (
-              <View key={weekIndex} style={{ gap }}>
-                {week.map((day) => (
-                  <View
-                    key={day.date}
+            <View style={{ width: graphWidth }}>
+              <View style={{ height: 16, position: "relative" }}>
+                {monthLabels.map(({ index, label }) => (
+                  <Text
+                    key={`${label}-${index}`}
+                    numberOfLines={1}
                     style={{
-                      width: cell, height: cell, borderRadius: 2,
-                      backgroundColor: colors.graphLevels[day.level],
+                      position: "absolute", left: index * (CELL + CELL_GAP), top: 0,
+                      width: 30, fontFamily: fonts.body, fontSize: 10,
+                      color: colors.faint,
                     }}
-                  />
+                  >
+                    {label}
+                  </Text>
                 ))}
               </View>
+              <View style={{ flexDirection: "row", gap: CELL_GAP }}>
+                {calendar.weeks.map((week, weekIndex) => (
+                  <View key={weekIndex} style={{ gap: CELL_GAP }}>
+                    {week.map((day) => (
+                      <View
+                        key={day.date}
+                        style={{
+                          width: CELL, height: CELL, borderRadius: 2,
+                          backgroundColor: colors.graphLevels[day.level],
+                        }}
+                      />
+                    ))}
+                  </View>
                 ))}
               </View>
             </View>
           </ScrollView>
         </View>
-        {compact ? null : (
         <View
           style={{
-            marginTop: 10, flexDirection: "row",
+            marginTop: 8, flexDirection: "row",
             alignItems: "center", justifyContent: "flex-end",
           }}
         >
@@ -411,7 +415,7 @@ export const ContributionGraph = memo(function ContributionGraph({
             <View
               key={color}
               style={{
-                width: CELL, height: CELL, borderRadius: 2.5,
+                width: CELL, height: CELL, borderRadius: 2,
                 marginLeft: CELL_GAP, backgroundColor: color,
               }}
             />
@@ -420,9 +424,8 @@ export const ContributionGraph = memo(function ContributionGraph({
             More
           </Text>
         </View>
-        )}
       </View>
-    </SectionPanel>
+    </View>
   );
 });
 
@@ -439,16 +442,19 @@ export const RecentActivitySummary = memo(function RecentActivitySummary({
     { label: "Reviews", value: activity.reviews, color: colors.pending },
   ];
   return (
-    <SectionPanel>
-      <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14 }}>
-        <View style={{ flexDirection: "row", alignItems: "baseline" }}>
-          <Text style={{ ...mono, fontSize: 17, fontFamily: fonts.monoBold, color: colors.text }}>
-            {formatCount(activity.total)}
-          </Text>
-          <Text style={{ marginLeft: 7, fontFamily: fonts.body, fontSize: 13.5, color: colors.muted }}>
-            recent public events
-          </Text>
-        </View>
+    <View style={{ marginHorizontal: 20 }}>
+      <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.muted }}>
+        <Text style={{ fontFamily: fonts.bodySemi, color: colors.text }}>
+          {formatCount(activity.total)}
+        </Text>
+        {" recent public events"}
+      </Text>
+      <View
+        style={{
+          marginTop: 10, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12,
+          borderWidth: 1, borderColor: colors.separator, borderRadius: 6,
+        }}
+      >
         <View style={{ marginTop: 14, flexDirection: "row" }}>
           {cells.map((cell) => (
             <View key={cell.label} style={{ flex: 1 }}>
@@ -475,7 +481,7 @@ export const RecentActivitySummary = memo(function RecentActivitySummary({
           ))}
         </View>
       </View>
-    </SectionPanel>
+    </View>
   );
 });
 

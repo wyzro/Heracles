@@ -9,7 +9,7 @@
       },
       "package": "dev.wyzro.heracles",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 22,
+      "versionCode": 23,
       "permissions": []
     },
     "icon": "./assets/icon.png",
@@ -43,7 +43,7 @@
     "scheme": "heracles",
     "slug": "heracles",
     "userInterfaceStyle": "automatic",
-    "version": "0.9.3",
+    "version": "0.9.4",
     "web": {
       "bundler": "metro",
       "favicon": "./assets/favicon.png",
