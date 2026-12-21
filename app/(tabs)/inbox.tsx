@@ -98,11 +98,6 @@ function SubjectIcon({ subjectType, unread }: { subjectType: string; unread: boo
   }
 }
 
-/**
- * Resolve a notification subject API URL to an in-app route. Issues and
- * pull requests open their detail screens, releases open the release
- * list, and anything else falls back to the repository.
- */
 function notificationHref(item: NotificationItem): Href {
   const owner = encodeURIComponent(item.repoOwnerLogin);
   const name = encodeURIComponent(item.repoName);
@@ -279,9 +274,6 @@ export default function Inbox() {
 
   const unreadCount = items.filter((item) => item.unread).length;
 
-  // Sections flatten into one virtualized list: a header item per
-  // repository, then its rows marked with their group position so
-  // the panel styling stays identical.
   const listItems = useMemo<InboxItem[]>(() => {
     const byRepo = new Map<string, NotificationItem[]>();
     for (const item of items) {

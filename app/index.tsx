@@ -5,11 +5,6 @@ import { colors } from "@/design/theme";
 import { useSession } from "@/lib/session";
 import { useThemeScheme } from "@/lib/theme";
 
-/**
- * First frame after the plain splash: the same background with one
- * small centered spinner and nothing else, so the transition into
- * the first screen has no logo pop, resize jump, or text flash.
- */
 export default function Index() {
   useThemeScheme();
   const { state } = useSession();

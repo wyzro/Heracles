@@ -9,11 +9,8 @@ import type {
   RateLimitInfo, CommunityProfile, TrafficInfo, CommitActivityWeek, FeedEvent,
 } from "./types";
 
-/**
- * Extended GitHub REST surface. Every function takes the typed client so
- * tokens only ever travel to api.github.com through one code path.
- * DTOs are mapped at this boundary; screens never see snake_case.
- */
+// Tokens only ever travel to the API host through one code path.
+// Responses are mapped at this boundary; screens see domain types.
 
 const enc = encodeURIComponent;
 const repoPath = (owner: string, name: string) => `/repos/${enc(owner)}/${enc(name)}`;
@@ -82,8 +79,6 @@ interface ContentDto {
 function decodeBase64Utf8(base64: string): string | null {
   try {
     const binary = atob(base64.includes("\n") ? base64.replace(/\n/g, "") : base64);
-    // A plain loop beats Uint8Array.from with a callback by an order
-    // of magnitude on the 512 KB files this decodes (measured).
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -353,7 +348,6 @@ function sumFileStats(files: CommitFile[]) {
   return { additions, deletions, total };
 }
 
-/** Upstream caps the changed file list of one commit at 300 entries. */
 const COMMIT_FILE_CAP = 300;
 
 export async function getCommit(client: GitHubClient, owner: string, name: string, sha: string): Promise<CommitDetail> {
@@ -423,8 +417,6 @@ export async function markNotificationRead(client: GitHubClient, id: string): Pr
 export async function markAllNotificationsRead(client: GitHubClient): Promise<void> {
   await client.request<void>("/notifications", { method: "PUT", body: JSON.stringify({ read: true }) });
 }
-
-// ---- Extended surface: releases, actions, account, search, insights ----
 
 export async function getRelease(client: GitHubClient, owner: string, name: string, id: number): Promise<Release> {
   const dto = await client.request<ReleaseDto>(`${repoPath(owner, name)}/releases/${id}`);
@@ -567,7 +559,6 @@ export async function getCommitActivity(client: GitHubClient, owner: string, nam
   return Array.isArray(r) ? r : [];
 }
 
-/** Discussions live in GraphQL only. Fine grained tokens may lack access; errors surface honestly. */
 export async function listDiscussions(client: GitHubClient, owner: string, name: string): Promise<Discussion[]> {
   const query = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){discussions(first:30,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{id number title body author{login avatarUrl} category{name} comments{totalCount} createdAt updatedAt url answer{ id }}}}}`;
   const r = await client.request<{ data?: { repository?: { discussions?: { nodes: { id: string; number: number; title: string; body: string; author: { login: string; avatarUrl: string } | null; category: { name: string }; comments: { totalCount: number }; createdAt: string; updatedAt: string; url: string; answer: unknown }[] } } }; errors?: { message: string }[] }>(
@@ -578,8 +569,6 @@ export async function listDiscussions(client: GitHubClient, owner: string, name:
     authorAvatarUrl: d.author?.avatarUrl ?? "", category: d.category.name, comments: d.comments.totalCount,
     createdAt: d.createdAt, updatedAt: d.updatedAt, url: d.url, answered: Boolean(d.answer) }));
 }
-
-// ---- Activity feed ----
 
 interface FeedEventDto {
   id: string;
@@ -657,27 +646,20 @@ async function listEvents(
   return dtos.map(mapFeedEvent);
 }
 
-/**
- * Home feed: activity from people and repositories the user follows,
- * merged with the user's own activity so a quiet following list never
- * leaves the feed empty. Either source may fail on token scope; the
- * feed survives on the other and only errors when both do.
- */
 export async function listFeedEvents(
   client: GitHubClient, login: string, page = 1, perPage = 30,
+  source: "both" | "following" | "own" = "both",
 ): Promise<FeedEvent[]> {
+  const empty: Promise<FeedEvent[]> = Promise.resolve([]);
   const [received, own] = await Promise.allSettled([
-    listEvents(client, `/users/${enc(login)}/received_events`, page, perPage),
-    listEvents(client, `/users/${enc(login)}/events`, page, perPage),
+    source === "own" ? empty : listEvents(client, `/users/${enc(login)}/received_events`, page, perPage),
+    source === "following" ? empty : listEvents(client, `/users/${enc(login)}/events`, page, perPage),
   ]);
   if (received.status === "rejected" && own.status === "rejected") {
     throw received.reason;
   }
   const receivedEvents = received.status === "fulfilled" ? received.value : [];
   const ownEvents = own.status === "fulfilled" ? own.value : [];
-  // Both event streams arrive newest first, so a two-pointer merge
-  // replaces the concatenate, filter, and localeCompare sort. ISO
-  // timestamps order correctly as plain strings.
   const seen = new Set<string>();
   const merged: FeedEvent[] = [];
   const push = (event: FeedEvent) => {

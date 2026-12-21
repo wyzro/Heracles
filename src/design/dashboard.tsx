@@ -16,14 +16,6 @@ import type {
 import { formatCount, formatRelativeTime, languageColor } from "@/lib/format";
 import { useThemeScheme } from "@/lib/theme";
 
-/**
- * Dashboard building blocks shared by Home and Profile: section
- * headers with a quiet View all action, compact repository and
- * involved rows, the contribution graph, and the activity overview
- * strip. Icon first, semantic color paired with an icon or label,
- * no pill badges, no dividing lines, no explanatory footnotes.
- */
-
 export function SectionHeader({
   title,
   actionLabel,
@@ -62,7 +54,6 @@ export function SectionHeader({
   );
 }
 
-/** Borderless panel matching the shared list presentation. */
 export function SectionPanel({ children }: { children: ReactNode }) {
   const scheme = useThemeScheme();
   return (
@@ -83,7 +74,6 @@ export function SectionPanel({ children }: { children: ReactNode }) {
   );
 }
 
-/** Fixed geometry skeleton so a section never shifts when data lands. */
 export const SectionSkeleton = memo(function SectionSkeleton({
   rows = 3,
 }: {
@@ -120,7 +110,6 @@ export const SectionSkeleton = memo(function SectionSkeleton({
   );
 });
 
-/** Minimal empty or failed section: one icon, one line, optional retry. */
 export const SectionEmpty = memo(function SectionEmpty({
   icon: Icon,
   text,
@@ -163,10 +152,6 @@ export const SectionEmpty = memo(function SectionEmpty({
   );
 });
 
-/**
- * Compact repository row: owner and name on one line, language dot
- * in the real language color, star count at the right edge.
- */
 export const RepoMiniRow = memo(function RepoMiniRow({
   repo,
 }: {
@@ -247,7 +232,6 @@ export const RepoMiniRow = memo(function RepoMiniRow({
   );
 });
 
-/** Open pull request or issue row with semantic state color. */
 export const InvolvedRow = memo(function InvolvedRow({
   item,
 }: {
@@ -322,11 +306,6 @@ export const InvolvedRow = memo(function InvolvedRow({
 const CELL = 10;
 const CELL_GAP = 3;
 
-/**
- * Contribution calendar: one column per week, green intensity by
- * quartile level, horizontally scrollable with the most recent
- * weeks at the right edge. Total sits above the grid.
- */
 export const ContributionGraph = memo(function ContributionGraph({
   calendar,
   compact = false,
@@ -406,10 +385,6 @@ export const ContributionGraph = memo(function ContributionGraph({
   );
 });
 
-/**
- * Fallback when the calendar is unavailable: counts from the recent
- * public activity timeline, labeled as recent activity.
- */
 export const RecentActivitySummary = memo(function RecentActivitySummary({
   activity,
 }: {

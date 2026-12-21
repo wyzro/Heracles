@@ -100,7 +100,6 @@ async function toError(response: Response): Promise<GitHubApiError> {
       if (typeof detail === "string" && detail) message = detail;
     }
   } catch {
-    // A non JSON error body carries no extra detail worth surfacing.
   }
 
   const remaining = response.headers.get("x-ratelimit-remaining");
@@ -125,11 +124,8 @@ async function toError(response: Response): Promise<GitHubApiError> {
   return new GitHubApiError(detail);
 }
 
-/**
- * Minimal typed GitHub REST client. The token is only ever sent to
- * api.github.com: every request URL is built from API_BASE and user input
- * only fills path segments and query parameters.
- */
+// The token is only ever sent to the API host: every request URL
+// is built from API_BASE and input only fills path and query parts.
 export class GitHubClient {
   private readonly token: string;
 
@@ -166,8 +162,6 @@ export class GitHubClient {
     try {
       data = (await response.json()) as T;
     } catch {
-      // A success status with an unreadable body is still an API
-      // failure; surface it through the same error type as the rest.
       throw new GitHubApiError({
         kind: "unknown",
         message: "GitHub returned an unreadable response.",
@@ -177,7 +171,40 @@ export class GitHubClient {
     return { data, headers: response.headers };
   }
 
-  /** Token expiry from the GitHub-Authentication-Token-Expiration header, if sent. */
+  async probe(
+    path: string,
+    init: RequestInit = {},
+  ): Promise<{ status: number; headers: Headers; data: unknown; message: string | null }> {
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE}${path}`, {
+        ...init,
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${this.token}`,
+          "X-GitHub-Api-Version": API_VERSION,
+          ...(init.headers ?? {}),
+        },
+      });
+    } catch {
+      return { status: 0, headers: new Headers(), data: null, message: null };
+    }
+    let data: unknown = null;
+    let message: string | null = null;
+    if (response.status !== 204) {
+      try {
+        data = (await response.json()) as unknown;
+        if (data && typeof data === "object" && "message" in data) {
+          const detail = (data as { message: unknown }).message;
+          if (typeof detail === "string" && detail) message = detail;
+        }
+      } catch {
+        data = null;
+      }
+    }
+    return { status: response.status, headers: response.headers, data, message };
+  }
+
   async tokenExpiration(): Promise<string | null> {
     const { headers } = await this.requestWithHeaders<unknown>("/user");
     return headers.get("github-authentication-token-expiration");

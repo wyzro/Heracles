@@ -12,32 +12,19 @@ import { Platform, useColorScheme as useSystemColorScheme } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import Animated, {
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
 
+import { useReducedMotion } from "@/design/motion";
+
+import { usePreferences } from "@/lib/preferences";
 import {
   applyColorScheme,
   darkPalette,
   lightPalette,
   type ColorScheme,
 } from "@/design/theme";
-
-/**
- * Appearance preference: follow the system, or pin light or dark.
- *
- * The preference is not a secret. On device it persists in the same
- * store the app already ships; on web it persists in localStorage.
- * A `theme` query parameter on web overrides the stored value for
- * that load only, which keeps screenshot and preview runs honest
- * without touching the saved preference.
- *
- * Switching swaps the live palette in place (see design/theme.ts)
- * and every screen subscribes through useThemeScheme, so the whole
- * tree repaints in one render with navigation state intact. A short
- * crossfade from the previous background softens the change.
- */
 
 export type ThemePreference = "system" | ColorScheme;
 
@@ -46,8 +33,8 @@ const STORAGE_KEY = "heracles.themePreference";
 interface ThemeContextValue {
   preference: ThemePreference;
   scheme: ColorScheme;
+  accent: string;
   setPreference: (preference: ThemePreference) => void;
-  /** Flip between light and dark, pinning the result. */
   toggleScheme: () => void;
 }
 
@@ -74,6 +61,7 @@ function readWebPreference(): ThemePreference | null {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const systemScheme = useSystemColorScheme();
+  const { accent } = usePreferences();
   const reducedMotion = useReducedMotion();
   const [preference, setPreferenceState] = useState<ThemePreference>(
     () => queryOverride() ?? (Platform.OS === "web" ? readWebPreference() : null) ?? "system",
@@ -99,24 +87,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const scheme: ColorScheme =
     preference === "system" ? (systemScheme === "light" ? "light" : "dark") : preference;
 
-  // Crossfade from the previous ground color. The overlay starts
-  // opaque in the old background and eases out over the new palette.
   const fade = useSharedValue(0);
   const previousBg = useRef<string | null>(null);
   const [fadeBg, setFadeBg] = useState<string | null>(null);
-  const lastScheme = useRef<ColorScheme | null>(null);
+  const lastScheme = useRef<string | null>(null);
 
-  // Apply before children render so no frame paints the old palette.
-  applyColorScheme(scheme);
+  applyColorScheme(scheme, accent);
 
   useEffect(() => {
+    const key = `${scheme}:${accent}`;
     if (lastScheme.current === null) {
-      lastScheme.current = scheme;
+      lastScheme.current = key;
       return;
     }
-    if (lastScheme.current === scheme) return;
-    const from = lastScheme.current;
-    lastScheme.current = scheme;
+    if (lastScheme.current === key) return;
+    const from = lastScheme.current.split(":")[0] as ColorScheme;
+    lastScheme.current = key;
     if (reducedMotion) return;
     previousBg.current = from === "light" ? lightPalette.bg : darkPalette.bg;
     setFadeBg(previousBg.current);
@@ -124,7 +110,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     fade.value = withTiming(0, { duration: 320 });
     const timer = setTimeout(() => setFadeBg(null), 360);
     return () => clearTimeout(timer);
-  }, [fade, reducedMotion, scheme]);
+  }, [accent, fade, reducedMotion, scheme]);
 
   const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
@@ -134,7 +120,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(STORAGE_KEY, next);
       } catch {
-        // Storage can be unavailable; the choice still applies now.
       }
       return;
     }
@@ -146,13 +131,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [scheme, setPreference]);
 
   const value = useMemo<ThemeContextValue>(
-    () => ({ preference, scheme, setPreference, toggleScheme }),
-    [preference, scheme, setPreference, toggleScheme],
+    () => ({ preference, scheme, accent, setPreference, toggleScheme }),
+    [accent, preference, scheme, setPreference, toggleScheme],
   );
 
-  // Hold the first frame until the saved preference is known, so a
-  // pinned light theme never flashes dark on launch. The splash
-  // covers this on device.
   if (!hydrated) return null;
 
   return (
@@ -180,11 +162,6 @@ export function useTheme(): ThemeContextValue {
   return context;
 }
 
-/**
- * Subscribe a screen or memoized row to the active scheme. The
- * return value is rarely needed; subscribing is what makes the
- * component repaint when the palette swaps.
- */
 export function useThemeScheme(): ColorScheme {
   return useTheme().scheme;
 }

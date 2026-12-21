@@ -11,10 +11,6 @@ import {
   type NativeRelease, type UpdateState,
 } from "@/lib/updates";
 
-/**
- * Launch update check. Silent unless an update is downloaded and ready
- * or a newer native release exists. Never blocks sign in.
- */
 export function LaunchUpdateCheck() {
   const insets = useSafeAreaInsets();
   const [ready, setReady] = useState(false);
@@ -83,9 +79,6 @@ export function LaunchUpdateCheck() {
   );
 }
 
-/** Settings Updates group content. Rendered inside a Group by Settings.
- * Version and status only; build details hide behind a disclosure and
- * empty channel or runtime values never render. */
 export function UpdateSettingsRows() {
   const info = getUpdateInfo();
   const [state, setState] = useState<UpdateState>({ kind: "idle" });

@@ -4,9 +4,6 @@ import * as SecureStore from "expo-secure-store";
 const PRIMARY_KEY = "heracles.primaryToken";
 const NOTIFICATIONS_KEY = "heracles.notificationsToken";
 
-// SecureStore has no web implementation. On web the session lives in memory
-// only and ends when the page closes, so tokens are never written to
-// localStorage or any other browser persistence.
 const memoryFallback = new Map<string, string>();
 
 async function get(key: string): Promise<string | null> {
@@ -53,4 +50,18 @@ export async function saveTokens(tokens: StoredTokens): Promise<void> {
 export async function clearTokens(): Promise<void> {
   await remove(PRIMARY_KEY);
   await remove(NOTIFICATIONS_KEY);
+}
+
+const CAPABILITY_KEY = "heracles.capabilityReport";
+
+export async function loadCapabilityReportJson(): Promise<string | null> {
+  return get(CAPABILITY_KEY);
+}
+
+export async function saveCapabilityReportJson(json: string): Promise<void> {
+  await set(CAPABILITY_KEY, json);
+}
+
+export async function clearCapabilityReport(): Promise<void> {
+  await remove(CAPABILITY_KEY);
 }

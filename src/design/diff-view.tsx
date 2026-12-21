@@ -33,19 +33,6 @@ import { springs, useReducedMotion } from "@/design/motion";
 import { colors, fonts, mono } from "@/design/theme";
 import { useThemeScheme } from "@/lib/theme";
 
-/**
- * Reusable unified diff renderer for one changed file.
- *
- * The card has one clean border and no decorative top strip. The header
- * collapses the body with a spring on height and opacity plus chevron
- * rotation; reduced motion swaps instantly. Diff lines carry old and
- * new line numbers, hunk headers, added and removed tints, and syntax
- * highlighting from the owned tokenizer. Highlighting runs on each side
- * of a hunk separately (old side: context plus removals, new side:
- * context plus additions) so multiline strings and comments keep their
- * state instead of breaking at every changed line.
- */
-
 export type DiffFileStatus =
   | "added"
   | "removed"
@@ -69,7 +56,6 @@ export type DiffRowKind = "hunk" | "added" | "removed" | "context" | "meta";
 
 export interface DiffRow {
   kind: DiffRowKind;
-  /** Line content without the leading +, -, or space marker. */
   text: string;
   oldLine: number | null;
   newLine: number | null;
@@ -82,7 +68,6 @@ const DIFF_ROW_PAGE = 400;
 const DIFF_MAX_HIGHLIGHT_CHARS = 150_000;
 const AUTO_EXPAND_MAX_ROWS = 400;
 
-/** Parse a unified diff patch into rows with old and new line numbers. */
 export function parseUnifiedDiff(patch: string): DiffRow[] {
   const rows: DiffRow[] = [];
   const lines = patch.replace(/\r\n?/g, "\n").split("\n");
@@ -101,7 +86,6 @@ export function parseUnifiedDiff(patch: string): DiffRow[] {
       continue;
     }
     if (!inHunk) {
-      // File headers and other preamble before the first hunk.
       if (
         line.startsWith("diff ") ||
         line.startsWith("index ") ||
@@ -118,7 +102,6 @@ export function parseUnifiedDiff(patch: string): DiffRow[] {
       ) {
         continue;
       }
-      // A patch fragment without hunk headers: number from 1.
       inHunk = true;
       oldLine = 1;
       newLine = 1;
@@ -301,7 +284,6 @@ export function DiffFileView({
   style,
 }: {
   file: DiffFile;
-  /** Defaults to expanded for patches up to 400 rows, collapsed beyond. */
   defaultExpanded?: boolean;
   style?: ViewStyle;
 }) {
@@ -337,7 +319,6 @@ export function DiffFileView({
     setVisibleRows(DIFF_INITIAL_ROWS);
   }, [file.patch]);
 
-  // Reset collapse state if a list reuses this component for a new file.
   const previousFilename = useRef(file.filename);
   useEffect(() => {
     if (previousFilename.current === file.filename) return;

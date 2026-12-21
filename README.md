@@ -18,7 +18,9 @@ or pinned the way you like it.
 - Discussions, contributors, and insights
 - Search repositories, people, issues, code, and topics
 - A notifications inbox that keeps you in the loop
-- Light, dark, or system appearance, switched in one tap
+- Light, dark, or system appearance, with your choice of accent color
+- A built-in key check that shows exactly which features your key unlocks, and the fix for anything missing
+- Settings that respect you: reduce motion, text size, data saver, and more
 
 ## Download
 
@@ -29,7 +31,8 @@ The APK is built for arm64 phones, which covers most modern devices.
 ## Sign in
 
 No password. Heracles walks you through creating your own GitHub key,
-step by step, in plain language. Your key stays on your phone.
+step by step, in plain language, then checks what the key can do
+before you finish. Your key stays on your phone.
 
 ## License
 

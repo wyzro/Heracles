@@ -89,8 +89,6 @@ export default function CompareScreen() {
   const defaultBranch = repoQuery.data?.defaultBranch ?? "";
   const latestTag = latestQuery.data?.tag ?? tags[0]?.name ?? "";
 
-  // Prefill once: latest tag as base, default branch as head, unless the
-  // route already named a ref or the user started typing.
   useEffect(() => {
     if (touched.current) return;
     if (!baseText && latestTag) setBaseText(latestTag);

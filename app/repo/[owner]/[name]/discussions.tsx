@@ -132,8 +132,6 @@ export default function DiscussionsScreen() {
 
   const discussionsQuery = useDiscussions(owner, name);
   const discussions = discussionsQuery.data ?? [];
-  // Expansion lives in the screen so recycled rows keep their state
-  // by discussion id while scrolling.
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const toggleDiscussion = useCallback((id: string) => {
     setExpandedId((current) => (current === id ? null : id));

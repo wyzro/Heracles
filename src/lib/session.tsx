@@ -6,6 +6,8 @@ import { GitHubApiError } from "@/github/errors";
 import type { GitHubUser } from "@/github/types";
 import { sampleUser } from "@/lib/sample-data";
 import { clearTokens, loadTokens, saveTokens } from "@/lib/secure-storage";
+import { detectTokenKind, type TokenKind } from "@/github/capabilities";
+import { clearCachedReport } from "@/lib/capability-cache";
 
 export type SessionState =
   | { status: "loading" }
@@ -15,9 +17,10 @@ export type SessionState =
 
 interface SessionContextValue {
   state: SessionState;
-  /** Null in preview mode and when signed out. */
   client: GitHubClient | null;
   notificationsClient: GitHubClient | null;
+  primaryTokenKind: TokenKind;
+  notificationsTokenKind: TokenKind | null;
   isPreview: boolean;
   setNotificationsToken: (token: string | null) => Promise<void>;
   signIn: (primaryToken: string, notificationsToken: string | null) => Promise<void>;
@@ -40,6 +43,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const clientRef = useRef<GitHubClient | null>(null);
   const notificationsClientRef = useRef<GitHubClient | null>(null);
   const primaryTokenRef = useRef<string | null>(null);
+  const notificationsTokenRef = useRef<string | null>(null);
   const [, setClientVersion] = useState(0);
 
   const setClient = useCallback((client: GitHubClient | null) => {
@@ -58,6 +62,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
         const client = new GitHubClient(tokens.primaryToken);
         primaryTokenRef.current = tokens.primaryToken;
+        notificationsTokenRef.current = tokens.notificationsToken;
         notificationsClientRef.current = tokens.notificationsToken
           ? new GitHubClient(tokens.notificationsToken)
           : null;
@@ -67,8 +72,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setState({ status: "signed-in", user, hasNotificationsToken: Boolean(tokens.notificationsToken) });
       } catch (error) {
         if (cancelled) return;
-        // A rejected stored token means the session is over. A network
-        // failure keeps the token so the next launch can retry.
         if (error instanceof GitHubApiError && error.detail.kind === "unauthorized") {
           await clearTokens().catch(() => undefined);
         }
@@ -99,6 +102,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       });
       queryClient.clear();
       primaryTokenRef.current = primaryToken.trim();
+      notificationsTokenRef.current = notificationsToken ? notificationsToken.trim() : null;
       notificationsClientRef.current = notificationsToken
         ? new GitHubClient(notificationsToken.trim())
         : null;
@@ -111,6 +115,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const enterPreview = useCallback(() => {
     queryClient.clear();
     primaryTokenRef.current = null;
+    notificationsTokenRef.current = null;
     notificationsClientRef.current = null;
     setClient(null);
     setState({ status: "preview", user: sampleUser });
@@ -118,8 +123,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await clearTokens();
+    await clearCachedReport();
     queryClient.clear();
     primaryTokenRef.current = null;
+    notificationsTokenRef.current = null;
     notificationsClientRef.current = null;
     setClient(null);
     setState({ status: "signed-out" });
@@ -135,8 +142,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const candidateUser = await candidate.getAuthenticatedUser();
         if (candidateUser.id !== state.user.id) throw new AccountMismatchError();
         notificationsClientRef.current = candidate;
+        notificationsTokenRef.current = token.trim();
       } else {
         notificationsClientRef.current = null;
+        notificationsTokenRef.current = null;
       }
       await saveTokens({
         primaryToken: primaryTokenRef.current,
@@ -153,6 +162,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       state,
       client: clientRef.current,
       notificationsClient: notificationsClientRef.current,
+      primaryTokenKind: primaryTokenRef.current
+        ? detectTokenKind(primaryTokenRef.current)
+        : "unknown",
+      notificationsTokenKind: notificationsTokenRef.current
+        ? detectTokenKind(notificationsTokenRef.current)
+        : null,
       isPreview: state.status === "preview",
       setNotificationsToken,
       signIn,

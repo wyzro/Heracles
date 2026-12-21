@@ -13,15 +13,8 @@ import {
   sampleFeedEvents, sampleReleases, sampleRepositories, sampleRepositoryDetail, sampleTags,
 } from "@/lib/sample-data";
 import { useCurrentUser, useSession } from "@/lib/session";
+import { effectivePageSize, getPreferences, usePreferences } from "@/lib/preferences";
 
-/**
- * Cache tuning. Lists stay fresh for two minutes so tab switches and
- * back navigation render from cache instead of refetching every
- * loaded page, and inactive lists survive ten minutes in memory.
- * People lists change slowly and are the heaviest, so they stay
- * fresh for five minutes. Search keeps the previous results on
- * screen while the next query loads instead of flashing a skeleton.
- */
 const LIST_STALE_TIME = 120_000;
 const PEOPLE_STALE_TIME = 300_000;
 const LIST_GC_TIME = 600_000;
@@ -152,8 +145,6 @@ export function useFollowMutation() {
       const previous = queryClient.getQueryData(followingKey);
       queryClient.setQueryData(followingKey, (current: { pages: GitHubPerson[][]; pageParams: number[] } | undefined) => {
         if (!current) return current;
-        // Only pages that actually change get a new identity, so rows
-        // on untouched pages keep their memoized rendering.
         if (follow) {
           const present = current.pages.some((page) =>
             page.some((entry) => entry.login === person.login));
@@ -176,10 +167,6 @@ export function useFollowMutation() {
     onError: (_error, _variables, context) => {
       if (context?.previous) queryClient.setQueryData(followingKey, context.previous);
     },
-    // No invalidation on settle: the optimistic update already holds
-    // the server state, and invalidating an infinite query refetches
-    // every loaded page. The stale time and pull to refresh cover
-    // drift from changes made elsewhere.
   });
 }
 
@@ -188,14 +175,15 @@ const nextPage = <T,>(last: T[], all: T[][], perPage: number) =>
 
 function infinite<T>(
   key: unknown[],
-  perPage: number,
-  fetchPage: (page: number) => Promise<T[]>,
+  basePerPage: number,
+  fetchPage: (page: number, perPage: number) => Promise<T[]>,
   enabled = true,
   keepPrevious = false,
 ) {
+  const perPage = basePerPage === 30 ? effectivePageSize() : basePerPage;
   return {
-    queryKey: key, enabled, initialPageParam: 1,
-    queryFn: ({ pageParam }: { pageParam: number }) => fetchPage(pageParam),
+    queryKey: [...key, perPage], enabled, initialPageParam: 1,
+    queryFn: ({ pageParam }: { pageParam: number }) => fetchPage(pageParam, perPage),
     getNextPageParam: (last: T[], all: T[][]) => nextPage(last, all, perPage),
     staleTime: LIST_STALE_TIME,
     gcTime: LIST_GC_TIME,
@@ -228,9 +216,9 @@ export function useUser(login: string) {
 
 export function useUserRepositories(login: string) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["user-repositories", login], 30, (page) =>
+  return useInfiniteQuery(infinite(["user-repositories", login], 30, (page, perPage) =>
     isPreview ? Promise.resolve(page === 1 ? sampleRepositories : [])
-      : api.listUserRepositories(requireClient(client), login, page, 30)));
+      : api.listUserRepositories(requireClient(client), login, page, perPage)));
 }
 
 export function useRepository(owner: string, name: string) {
@@ -310,9 +298,9 @@ export function useLanguages(owner: string, name: string) {
 
 export function useCommits(owner: string, name: string, path?: string) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["commits", owner, name, path ?? ""], 30, (page) =>
+  return useInfiniteQuery(infinite(["commits", owner, name, path ?? ""], 30, (page, perPage) =>
     isPreview ? Promise.resolve(page === 1 ? sampleCommits : [])
-      : api.listCommits(requireClient(client), owner, name, page, 30, path)));
+      : api.listCommits(requireClient(client), owner, name, page, perPage, path)));
 }
 
 export function useCommit(owner: string, name: string, sha: string) {
@@ -320,8 +308,6 @@ export function useCommit(owner: string, name: string, sha: string) {
   return useQuery({
     queryKey: ["commit", owner, name, sha],
     enabled: sha.length > 0,
-    // A commit addressed by sha never changes, so revisits render
-    // from cache instead of refetching a potentially large diff.
     staleTime: Infinity,
     queryFn: () => isPreview
       ? Promise.resolve({
@@ -363,9 +349,9 @@ export function useContributors(owner: string, name: string) {
 
 export function useIssues(owner: string, name: string, state: "open" | "closed") {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["issues", owner, name, state], 30, (page) =>
+  return useInfiniteQuery(infinite(["issues", owner, name, state], 30, (page, perPage) =>
     isPreview ? Promise.resolve(page === 1 ? sampleIssues.filter((i) => i.state === state) : [])
-      : api.listIssues(requireClient(client), owner, name, state, page, 30)));
+      : api.listIssues(requireClient(client), owner, name, state, page, perPage)));
 }
 
 export function useIssue(owner: string, name: string, number: number) {
@@ -421,9 +407,9 @@ export function useSetIssueState(owner: string, name: string, number: number) {
 
 export function usePulls(owner: string, name: string, state: "open" | "closed") {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["pulls", owner, name, state], 30, (page) =>
+  return useInfiniteQuery(infinite(["pulls", owner, name, state], 30, (page, perPage) =>
     isPreview ? Promise.resolve(page === 1 ? samplePulls.filter((p) => p.state === state) : [])
-      : api.listPulls(requireClient(client), owner, name, state, page, 30)));
+      : api.listPulls(requireClient(client), owner, name, state, page, perPage)));
 }
 
 export function usePull(owner: string, name: string, number: number) {
@@ -458,7 +444,10 @@ function notificationsOptions() {
     initialPageParam: 1,
     refetchInterval: (query: { state: { data?: { pages: NotificationsPage[] } } }) => {
       const seconds = query.state.data?.pages[0]?.pollIntervalSeconds;
-      return seconds ? Math.max(seconds, 60) * 1000 : 120_000;
+      const multiplier = getPreferences().dataSaver
+        ? Math.max(getPreferences().pollingMultiplier, 2)
+        : getPreferences().pollingMultiplier;
+      return (seconds ? Math.max(seconds, 60) * 1000 : 120_000) * multiplier;
     },
     queryFn: async ({ pageParam }: { pageParam: number }): Promise<NotificationsPage> => {
       if (isPreview) return { items: pageParam === 1 ? sampleNotifications : [], pollIntervalSeconds: 60 };
@@ -476,9 +465,6 @@ export function useNotifications() {
 }
 
 export function useUnreadCount(): number {
-  // select narrows the subscription to the count itself, so the top
-  // bar re-renders only when the badge number changes, not on every
-  // notifications page fetch or poll.
   const query = useInfiniteQuery({
     ...notificationsOptions(),
     select: (data: { pages: NotificationsPage[] }) => {
@@ -500,8 +486,6 @@ function updateNotifications(
   queryClient.setQueryData(["notifications"],
     (current: { pages: { items: NotificationItem[] }[] } | undefined) => {
       if (!current) return current;
-      // Preserve page and item identity where nothing changed, so
-      // marking one thread read does not re-render every inbox row.
       let changed = false;
       const pages = current.pages.map((page) => {
         let pageChanged = false;
@@ -555,14 +539,6 @@ export function useMarkAllNotificationsRead() {
 
 const EMPTY_PAGES: readonly never[] = [];
 
-/**
- * Flattened results cached by the query data object identity. React
- * Query hands back the same data object until a fetch or optimistic
- * update replaces it, so repeat calls (several screens call this
- * during render without useMemo) return the same array instead of
- * re-deduping, and the stable array identity keeps VirtualList from
- * treating the list as new data on every render.
- */
 const flattenCache = new WeakMap<object, unknown[]>();
 
 export function flattenPages<T>(data: { pages: T[][] } | undefined): T[] {
@@ -582,9 +558,6 @@ export function flattenPages<T>(data: { pages: T[][] } | undefined): T[] {
         record.id ?? record.sha ?? record.login ?? record.filename ??
         record.name ?? record.number ?? record.path;
       if (rawKey === undefined) {
-        // No stable key field: dedupe by identity only. The previous
-        // JSON.stringify fallback serialized every such item (commit
-        // files, milestones) on every call.
         if (seenObjects.has(item as object)) continue;
         seenObjects.add(item as object);
       } else {
@@ -599,7 +572,6 @@ export function flattenPages<T>(data: { pages: T[][] } | undefined): T[] {
   return result;
 }
 
-// ---- Extended hooks ----
 import {
   sampleWorkflows, sampleRuns, sampleJobs, sampleGists, sampleOrganizations,
   sampleDiscussions, sampleMilestones, sampleReviews, sampleRateLimit,
@@ -618,18 +590,18 @@ export function useLatestRelease(owner: string, name: string) {
 }
 export function useStargazers(owner: string, name: string, enabled = true) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["stargazers", owner, name], 30, (page) =>
-    isPreview ? Promise.resolve(page === 1 ? sampleFollowers : []) : api.listStargazers(requireClient(client), owner, name, page, 30), enabled));
+  return useInfiniteQuery(infinite(["stargazers", owner, name], 30, (page, perPage) =>
+    isPreview ? Promise.resolve(page === 1 ? sampleFollowers : []) : api.listStargazers(requireClient(client), owner, name, page, perPage), enabled));
 }
 export function useForks(owner: string, name: string, enabled = true) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["forks", owner, name], 30, (page) =>
-    isPreview ? Promise.resolve(page === 1 ? sampleRepositories.slice(0, 2) : []) : api.listForks(requireClient(client), owner, name, page, 30), enabled));
+  return useInfiniteQuery(infinite(["forks", owner, name], 30, (page, perPage) =>
+    isPreview ? Promise.resolve(page === 1 ? sampleRepositories.slice(0, 2) : []) : api.listForks(requireClient(client), owner, name, page, perPage), enabled));
 }
 export function useWatchers(owner: string, name: string, enabled = true) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["watchers", owner, name], 30, (page) =>
-    isPreview ? Promise.resolve(page === 1 ? sampleFollowing : []) : api.listWatchers(requireClient(client), owner, name, page, 30), enabled));
+  return useInfiniteQuery(infinite(["watchers", owner, name], 30, (page, perPage) =>
+    isPreview ? Promise.resolve(page === 1 ? sampleFollowing : []) : api.listWatchers(requireClient(client), owner, name, page, perPage), enabled));
 }
 export function useLabels(owner: string, name: string) {
   const { client, isPreview } = useSession();
@@ -670,8 +642,8 @@ export function useWorkflows(owner: string, name: string) {
 }
 export function useWorkflowRuns(owner: string, name: string) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["workflow-runs", owner, name], 30, (page) =>
-    isPreview ? Promise.resolve(page === 1 ? sampleRuns : []) : api.listWorkflowRuns(requireClient(client), owner, name, page, 30)));
+  return useInfiniteQuery(infinite(["workflow-runs", owner, name], 30, (page, perPage) =>
+    isPreview ? Promise.resolve(page === 1 ? sampleRuns : []) : api.listWorkflowRuns(requireClient(client), owner, name, page, perPage)));
 }
 export function useWorkflowRun(owner: string, name: string, id: number) {
   const { client, isPreview } = useSession();
@@ -698,8 +670,8 @@ export function useRunAction(owner: string, name: string, id: number) {
 }
 export function useStarred(login: string) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["starred", login], 30, (page) =>
-    isPreview ? Promise.resolve(page === 1 ? sampleRepositories.slice(0, 3) : []) : api.listStarred(requireClient(client), login, page, 30)));
+  return useInfiniteQuery(infinite(["starred", login], 30, (page, perPage) =>
+    isPreview ? Promise.resolve(page === 1 ? sampleRepositories.slice(0, 3) : []) : api.listStarred(requireClient(client), login, page, perPage)));
 }
 export function useOrganizations(login: string) {
   const { client, isPreview } = useSession();
@@ -708,13 +680,13 @@ export function useOrganizations(login: string) {
 }
 export function useOrgRepositories(org: string) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["org-repositories", org], 30, (page) =>
-    isPreview ? Promise.resolve(page === 1 ? sampleRepositories : []) : api.listOrgRepositories(requireClient(client), org, page, 30)));
+  return useInfiniteQuery(infinite(["org-repositories", org], 30, (page, perPage) =>
+    isPreview ? Promise.resolve(page === 1 ? sampleRepositories : []) : api.listOrgRepositories(requireClient(client), org, page, perPage)));
 }
 export function useGists(login: string) {
   const { client, isPreview } = useSession();
-  return useInfiniteQuery(infinite(["gists", login], 30, (page) =>
-    isPreview ? Promise.resolve(page === 1 ? sampleGists : []) : api.listGists(requireClient(client), login, page, 30)));
+  return useInfiniteQuery(infinite(["gists", login], 30, (page, perPage) =>
+    isPreview ? Promise.resolve(page === 1 ? sampleGists : []) : api.listGists(requireClient(client), login, page, perPage)));
 }
 export function useGist(id: string) {
   const { client, isPreview } = useSession();
@@ -739,23 +711,23 @@ export function useDiscussions(owner: string, name: string) {
 export function useSearchIssues(query: string) {
   const { client, isPreview } = useSession();
   const trimmed = query.trim();
-  return useInfiniteQuery(infinite(["search", "issues", trimmed], 30, (page) =>
+  return useInfiniteQuery(infinite(["search", "issues", trimmed], 30, (page, perPage) =>
     isPreview ? Promise.resolve(page === 1 ? sampleIssues.map((i) => ({ id: i.id, number: i.number, title: i.title, state: i.state, isPullRequest: false, repoFullName: "sample-wyzro/heracles-sample", authorLogin: i.authorLogin, comments: i.comments, updatedAt: i.updatedAt, htmlUrl: i.htmlUrl })) : [])
-      : api.searchIssues(requireClient(client), trimmed, page, 30), trimmed.length >= 2, true));
+      : api.searchIssues(requireClient(client), trimmed, page, perPage), trimmed.length >= 2, true));
 }
 export function useSearchCode(query: string) {
   const { client, isPreview } = useSession();
   const trimmed = query.trim();
-  return useInfiniteQuery(infinite(["search", "code", trimmed], 30, (page) =>
+  return useInfiniteQuery(infinite(["search", "code", trimmed], 30, (page, perPage) =>
     isPreview ? Promise.resolve(page === 1 ? [{ name: "components.tsx", path: "src/design/components.tsx", repoFullName: "sample-wyzro/heracles-sample", htmlUrl: "", sha: "abc" }] : [])
-      : api.searchCode(requireClient(client), trimmed, page, 30), trimmed.length >= 2, true));
+      : api.searchCode(requireClient(client), trimmed, page, perPage), trimmed.length >= 2, true));
 }
 export function useSearchTopics(query: string) {
   const { client, isPreview } = useSession();
   const trimmed = query.trim();
-  return useInfiniteQuery(infinite(["search", "topics", trimmed], 30, (page) =>
+  return useInfiniteQuery(infinite(["search", "topics", trimmed], 30, (page, perPage) =>
     isPreview ? Promise.resolve(page === 1 ? [{ name: "react-native", displayName: "React Native", shortDescription: "Mobile apps with React", createdBy: null, featured: true }] : [])
-      : api.searchTopics(requireClient(client), trimmed, page, 30), trimmed.length >= 2, true));
+      : api.searchTopics(requireClient(client), trimmed, page, perPage), trimmed.length >= 2, true));
 }
 export function useRateLimit() {
   const { client, isPreview } = useSession();
@@ -778,17 +750,17 @@ export function useCommitActivity(owner: string, name: string) {
 export function useFeed() {
   const { client, isPreview } = useSession();
   const user = useCurrentUser();
+  const { feedSource } = usePreferences();
+  const perPage = effectivePageSize();
   return useInfiniteQuery({
-    queryKey: ["feed", user.login],
+    queryKey: ["feed", user.login, feedSource, perPage],
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       isPreview
         ? Promise.resolve(pageParam === 1 ? sampleFeedEvents : [])
-        : api.listFeedEvents(requireClient(client), user.login, pageParam, 30),
-    // The events timeline keeps at most the latest 300 events, so
-    // pagination stops before the upstream ceiling instead of erroring.
+        : api.listFeedEvents(requireClient(client), user.login, pageParam, perPage, feedSource),
     getNextPageParam: (last, all) =>
-      last.length >= 30 &&
+      last.length >= perPage &&
       all.reduce((sum, page) => sum + page.length, 0) < 300
         ? all.length + 1
         : undefined,

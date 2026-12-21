@@ -19,14 +19,6 @@ import { colors, fonts, mono, radius } from "@/design/theme";
 
 export { haptic };
 
-/**
- * Stack screen scaffold with floating chrome only: a circular
- * glass back button, circular glass toolbar actions, and the title
- * as a small glass pill that materializes once content scrolls
- * beneath. No header bar, no background strip, no dividing line.
- * Pull to refresh with a haptic tick; infinite scroll near the
- * bottom. Collapse runs on the UI thread.
- */
 export function DetailScaffold({
   title, fragment, toolbar, refreshing = false, onRefresh, onEndReached,
   bottomInset = 48, virtualized = false, children,
@@ -38,13 +30,6 @@ export function DetailScaffold({
   onRefresh?: () => void;
   onEndReached?: () => void;
   bottomInset?: number;
-  /**
-   * The child is a VirtualList that owns scrolling. The scaffold
-   * supplies the collapsing header handler, refresh control, and
-   * insets through context instead of wrapping in a ScrollView, and
-   * pagination triggers from the list threshold rather than scroll
-   * position.
-   */
   virtualized?: boolean;
   children: ReactNode;
 }) {
@@ -54,8 +39,6 @@ export function DetailScaffold({
   const navHeight = insets.top + 52;
   const { scrollHandler, inlineTitleStyle } =
     useCollapsingHeader(virtualized ? undefined : onEndReached);
-  // Stable identities, as in ScreenScaffold: a fresh context value
-  // or refresh control re-renders the VirtualList subtree.
   const onRefreshRef = useRef(onRefresh);
   onRefreshRef.current = onRefresh;
   const onEndReachedRef = useRef(onEndReached);
@@ -145,7 +128,6 @@ export function DetailScaffold({
   );
 }
 
-/** Stat strip with count up numbers, rising in as one group. */
 export function StatGroup({
   stats,
   index = 1,
@@ -203,7 +185,6 @@ export function StatGroup({
   );
 }
 
-/** Plain label text. No chip background. */
 export function LabelChip({ name, color }: { name: string; color: string }) {
   const dot = labelDotColor(color);
   return (
@@ -214,11 +195,6 @@ export function LabelChip({ name, color }: { name: string; color: string }) {
   );
 }
 
-/**
- * Pagination footer for the remaining scroll screens. Delegates to
- * the shared footer with its reserved height, spinner, end label,
- * and inline retry for a failed next page.
- */
 export function LoadMoreFooter(props: PaginationFooterProps) {
   if (!props.loading && !props.error && props.hasNextPage !== false) return null;
   return <PaginationFooter {...props} />;

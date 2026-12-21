@@ -17,19 +17,20 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useReducedMotion } from "@/design/motion";
 import { colors } from "@/design/theme";
 import { SessionProvider } from "@/lib/session";
+import { PreferencesProvider } from "@/lib/preferences";
 import { ThemeProvider, useTheme } from "@/lib/theme";
 import { LaunchUpdateCheck } from "@/design/update-sheet";
 
-// Hold the plain splash until type is ready, then fade it out over
-// the identical background. No logo, no resize jump, no flash.
 void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: true, duration: 250 });
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <RootShell />
-    </ThemeProvider>
+    <PreferencesProvider>
+      <ThemeProvider>
+        <RootShell />
+      </ThemeProvider>
+    </PreferencesProvider>
   );
 }
 
@@ -72,8 +73,6 @@ function RootShell() {
               screenOptions={{
                 headerShown: false,
                 contentStyle: { backgroundColor: colors.bg },
-                // iOS push everywhere, full screen swipe back. Reduced
-                // motion trades the slide for a short fade.
                 animation: reducedMotion ? "fade" : "slide_from_right",
                 animationDuration: reducedMotion ? 180 : undefined,
                 gestureEnabled: true,
@@ -90,16 +89,23 @@ function RootShell() {
               <Stack.Screen
                 name="settings"
                 options={{
-                  // Modal sheet with detents. react-native-screens only
-                  // honors detents on formSheet presentation.
-                  presentation: "formSheet",
-                  sheetAllowedDetents: [0.92, 1],
-                  sheetInitialDetentIndex: 0,
-                  sheetGrabberVisible: true,
-                  sheetCornerRadius: 28,
-                  sheetExpandsWhenScrolledToEdge: true,
-                  gestureDirection: "vertical",
-                  animation: reducedMotion ? "none" : "slide_from_bottom",
+                  presentation: "card",
+                  animation: reducedMotion ? "fade" : "slide_from_left",
+                  animationDuration: reducedMotion ? 160 : 300,
+                  gestureEnabled: true,
+                  fullScreenGestureEnabled: true,
+                  gestureDirection: "horizontal",
+                }}
+              />
+              <Stack.Screen
+                name="settings/[section]"
+                options={{
+                  presentation: "card",
+                  animation: reducedMotion ? "fade" : "slide_from_left",
+                  animationDuration: reducedMotion ? 160 : 300,
+                  gestureEnabled: true,
+                  fullScreenGestureEnabled: true,
+                  gestureDirection: "horizontal",
                 }}
               />
             </Stack>

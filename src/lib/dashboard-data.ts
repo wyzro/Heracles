@@ -6,27 +6,6 @@ import {
 } from "@/lib/sample-data";
 import { useCurrentUser, useSession } from "@/lib/session";
 
-/**
- * Data for the home dashboard and the enriched profile.
- *
- * Sources, in order of preference:
- * - Involved pull requests and issues: REST search
- *   (/search/issues with is:pr / is:issue, is:open, involves:login),
- *   sorted by recent update. The same query backs the section rows
- *   and the profile overview counts, so both share one cache entry.
- * - Pinned repositories and the contribution calendar: one GraphQL
- *   request (pinnedItems + contributionsCollection). Fine grained
- *   tokens can lack GraphQL access, so failure is a normal state,
- *   not an error: the result carries nulls and the UI falls back to
- *   top starred repositories and a recent activity summary, labeled
- *   for what they are.
- * - Recent activity summary (fallback only): the public events
- *   timeline for the account, counted by type. Fetched lazily, only
- *   when the calendar is unavailable.
- *
- * Preview mode returns deterministic sample data for every hook.
- */
-
 const DASHBOARD_STALE_TIME = 120_000;
 const PROFILE_STALE_TIME = 300_000;
 const GC_TIME = 600_000;
@@ -87,11 +66,6 @@ function previewInvolved(kind: "pr" | "issue"): InvolvedResult {
   return { items, total: items.length };
 }
 
-/**
- * Open pull requests or issues involving the signed in user:
- * authored, assigned, mentioned, or review requested. Defaults to
- * the current user; pass a login only for counts elsewhere.
- */
 export function useInvolved(kind: "pr" | "issue") {
   const { client, isPreview } = useSession();
   const user = useCurrentUser();
@@ -140,9 +114,7 @@ export interface ContributionCalendar {
 }
 
 export interface ProfileGraph {
-  /** Null when GraphQL was unavailable; empty when nothing is pinned. */
   pinned: GitHubRepository[] | null;
-  /** Null when GraphQL was unavailable. */
   calendar: ContributionCalendar | null;
 }
 
@@ -209,14 +181,10 @@ const LEVEL_BY_NAME: Record<string, ContributionLevel> = {
   FOURTH_QUARTILE: 4,
 };
 
-/**
- * Deterministic preview calendar: 53 weeks ending on a fixed date,
- * counts from index arithmetic only, so screenshots never drift.
- */
 function previewCalendar(): ContributionCalendar {
   const weeks: ContributionDay[][] = [];
   let total = 0;
-  const end = Date.UTC(2026, 11, 19); // Saturday, fixed for preview.
+  const end = Date.UTC(2026, 11, 19);
   for (let week = 0; week < 53; week++) {
     const days: ContributionDay[] = [];
     for (let day = 0; day < 7; day++) {
@@ -236,12 +204,6 @@ function previewCalendar(): ContributionCalendar {
   return { total, weeks };
 }
 
-/**
- * Pinned repositories and contribution calendar for any login, in
- * one GraphQL request. GraphQL failure resolves to nulls instead of
- * throwing: callers render their labeled fallback, and pull to
- * refresh retries.
- */
 export function useProfileGraph(login: string) {
   const { client, isPreview } = useSession();
   return useQuery({
@@ -327,10 +289,6 @@ function countEvents(types: string[]): RecentActivity {
   };
 }
 
-/**
- * Recent public activity counts, used only when the contribution
- * calendar is unavailable. Reads one page of the events timeline.
- */
 export function useRecentActivity(login: string, enabled: boolean) {
   const { client, isPreview } = useSession();
   return useQuery({
@@ -349,7 +307,6 @@ export function useRecentActivity(login: string, enabled: boolean) {
   });
 }
 
-/** Top repositories by stars, then recent update. Input is not mutated. */
 export function topRepositories(
   repositories: readonly GitHubRepository[],
   limit: number,

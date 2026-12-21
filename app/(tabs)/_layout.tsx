@@ -15,16 +15,6 @@ import { useUnreadCount } from "@/lib/queries";
 import { useSession } from "@/lib/session";
 import { useThemeScheme } from "@/lib/theme";
 
-/**
- * Normal bottom tab bar, anchored to the bottom edge like a
- * familiar native app: solid surface, one hairline on top, five
- * tabs with icon plus small label. Home, Repositories, Inbox,
- * Search, Profile. The profile slot is a person icon, never the
- * avatar. Active tab carries the acid signature; the inbox badge
- * rides the bell. The bar sits in layout flow below the scene, so
- * content ends above it and is never obscured.
- */
-
 interface TabDef {
   name: string;
   label: string;

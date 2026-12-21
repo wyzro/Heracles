@@ -166,7 +166,6 @@ export default function FileScreen() {
         <ErrorState error={file.error} onRetry={() => void file.refetch()} context="repository" />
       ) : (
         <>
-          {/* Metadata header */}
           <GlassSurface style={{ marginHorizontal: 16 }}>
             <View style={{ paddingHorizontal: 16, paddingTop: 15, paddingBottom: 14 }}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -195,7 +194,6 @@ export default function FileScreen() {
             </View>
           </GlassSurface>
 
-          {/* Content */}
           {isImage && data.downloadUrl ? (
             <GlassSurface style={{ marginHorizontal: 16, marginTop: 18 }}>
               <View style={{ padding: 14 }}>
@@ -306,7 +304,6 @@ export default function FileScreen() {
         </>
       )}
 
-      {/* File history */}
       <Group index={2} header="History">
         {history.isPending ? (
           <View accessibilityLabel="Loading file history" style={{ padding: 16 }}>

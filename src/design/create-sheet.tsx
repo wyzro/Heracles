@@ -14,11 +14,6 @@ import { colors, fonts, radius } from "@/design/theme";
 import { describeError } from "@/github/errors";
 import { useCreateIssue, useOwnRepositories } from "@/lib/queries";
 
-/**
- * Create actions, kept from the former center dock button and now
- * reached from a plain plus in the Home header: new issue, new
- * gist, search, and open a pasted link.
- */
 export function CreateButton() {
   const [open, setOpen] = useState(false);
   return (
@@ -43,7 +38,6 @@ export function CreateButton() {
 
 type SheetStep = "menu" | "link" | "issue";
 
-/** Parse a pasted GitHub URL into an in-app route, or null. */
 function routeForLink(raw: string): Href | null {
   const match = raw.trim().match(
     /(?:github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\/(issues|pull)\/(\d+))?\/?(?:[?#].*)?$/,

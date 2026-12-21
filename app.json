@@ -9,14 +9,14 @@
       },
       "package": "dev.wyzro.heracles",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 16,
+      "versionCode": 17,
       "permissions": []
     },
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "dev.wyzro.heracles",
       "supportsTablet": false,
-      "buildNumber": "16"
+      "buildNumber": "17"
     },
     "name": "Heracles",
     "orientation": "portrait",
@@ -42,7 +42,7 @@
     "scheme": "heracles",
     "slug": "heracles",
     "userInterfaceStyle": "automatic",
-    "version": "0.8.2",
+    "version": "0.8.3",
     "web": {
       "bundler": "metro",
       "favicon": "./assets/favicon.png",

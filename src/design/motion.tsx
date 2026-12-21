@@ -18,7 +18,7 @@ import Animated, {
   runOnJS,
   useAnimatedScrollHandler,
   useAnimatedStyle,
-  useReducedMotion,
+  useReducedMotion as useSystemReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
@@ -28,17 +28,7 @@ import Animated, {
 
 import { colors, fonts } from "@/design/theme";
 import { formatCount } from "@/lib/format";
-
-/**
- * Heracles motion system: strength in motion, shared tokens.
- *
- * Springs are interruptible and restrained: snappy for micro
- * interactions, gentle for entrances, indicator for sliding thumbs
- * and tab morphs. No bounce, no overshoot slop. Every animation
- * respects the system reduced motion setting and runs on the UI
- * thread through Reanimated worklets, except the count tween which
- * lands the real value on every platform.
- */
+import { getPreferences, usePreferences } from "@/lib/preferences";
 
 export const springs = {
   snappy: { damping: 22, stiffness: 380, mass: 0.9 },
@@ -49,17 +39,16 @@ export const springs = {
 
 export const durations = { fast: 160, base: 260, slow: 420, shimmer: 1300 } as const;
 
-/** Entrance stagger step and cap, shared by groups and lists. */
 export const stagger = { step: 45, cap: 6 } as const;
 
-export { useReducedMotion };
+export function useReducedMotion(): boolean {
+  const system = useSystemReducedMotion();
+  const { reduceMotion } = usePreferences();
+  return system || reduceMotion;
+}
 
-/**
- * Light haptic tick for selection and refresh moments. Native only:
- * the web export must never touch expo-haptics.
- */
 export function hapticSuccess() {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === "web" || !getPreferences().haptics) return;
   void import("expo-haptics")
     .then((Haptics) =>
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
@@ -67,21 +56,19 @@ export function hapticSuccess() {
     .catch(() => undefined);
 }
 export function haptic() {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === "web" || !getPreferences().haptics) return;
   void import("expo-haptics")
     .then((Haptics) => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light))
     .catch(() => undefined);
 }
 
-/** Selection haptic, the iOS picker and tab feel. */
 export function hapticSelection() {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === "web" || !getPreferences().haptics) return;
   void import("expo-haptics")
     .then((Haptics) => Haptics.selectionAsync())
     .catch(() => undefined);
 }
 
-/** Staggered fade and rise entrance for groups and rows. Stagger is capped. */
 export function Rise({
   index = 0,
   children,
@@ -117,7 +104,6 @@ export function Fade({ children, style }: { children: ReactNode; style?: ViewSty
   );
 }
 
-/** Pressable with spring scale, the Heracles touch feel. */
 export function PressableScale({
   children,
   onPress,
@@ -166,13 +152,6 @@ export function PressableScale({
   );
 }
 
-/**
- * Count up number for stats. Rendered as plain text driven by a short
- * requestAnimationFrame tween, so the real value always lands on every
- * platform. An animated text input was used before; on Android its
- * animated text prop never applied, leaving the default 0 on screen
- * while other surfaces showed the true count.
- */
 export function CountUp({ value, style }: { value: number; style?: TextStyle }) {
   const reduced = useReducedMotion();
   const [display, setDisplay] = useState(reduced ? value : 0);
@@ -228,12 +207,6 @@ export function CountUp({ value, style }: { value: number; style?: TextStyle }) 
   );
 }
 
-/**
- * Animated disclosure container. Height and opacity spring between
- * closed and the measured content height, so expanding rows, confirm
- * panels, and banners never pop. Reduced motion swaps instantly.
- * Content stays mounted while closing so the collapse is visible.
- */
 export function Expandable({
   expanded,
   children,
@@ -263,7 +236,6 @@ export function Expandable({
   }, [expanded, progress, reduced]);
 
   const style = useAnimatedStyle(() => ({
-    // Once settled open, height is auto so wrapped text can never clip.
     height: settled ? undefined : contentHeight > 0 ? progress.value * contentHeight : undefined,
     opacity: settled ? 1 : progress.value,
     overflow: "hidden" as const,
@@ -287,7 +259,6 @@ export function Expandable({
   );
 }
 
-/** Chevron that rotates with disclosure state. */
 export function DisclosureChevron({
   expanded,
   degrees = 90,
@@ -310,7 +281,6 @@ export function DisclosureChevron({
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-/** Skeleton shimmer block. */
 export function Shimmer({
   width,
   height,
@@ -350,7 +320,6 @@ export function Shimmer({
   );
 }
 
-/** Animated proportion bar, for the language breakdown. */
 export function ProportionBar({
   segments,
 }: {
@@ -394,10 +363,6 @@ export function ProportionBar({
   );
 }
 
-/**
- * Celebratory scale pulse. Fires only on the false to true edge, so a
- * repository that loads already starred does not burst on arrival.
- */
 export function Burst({ active, children }: { active: boolean; children: ReactNode }) {
   const scale = useSharedValue(1);
   const reduced = useReducedMotion();
@@ -415,16 +380,6 @@ export function Burst({ active, children }: { active: boolean; children: ReactNo
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-/**
- * Scroll driven collapsing large title, shared by both scaffolds.
- *
- * The large title scales, drifts, and fades as it scrolls away. The
- * glass navigation bar is present from the start at low opacity so
- * scrolled content never sits unreadably under the title, then firms
- * up as the inline title rises into place. All of it is interpolated
- * from one shared value on the UI thread. Reduced motion keeps a
- * short crossfade with no transform.
- */
 export function useCollapsingHeader(onEndReached?: () => void) {
   const reduced = useReducedMotion();
   const scrollY = useSharedValue(0);

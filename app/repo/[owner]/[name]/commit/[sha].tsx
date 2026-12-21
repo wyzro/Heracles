@@ -98,8 +98,6 @@ function VerifiedBadge() {
   );
 }
 
-/** Shimmer bar centered in a fixed line box, so skeleton text rows
- * occupy exactly the height of the text lines they replace. */
 function SkeletonLine({
   width, lineHeight, barHeight = 12, marginTop = 0,
 }: {
@@ -135,8 +133,6 @@ function SkeletonListRow({ iconSize = 34 }: { iconSize?: number }) {
   );
 }
 
-/** Mirrors the diff card geometry: radius 16 dark panel, 48px header
- * with 28px status square, gutter offset code lines at 18px. */
 function SkeletonDiffCard({ lines }: { lines: `${number}%`[] }) {
   return (
     <View
@@ -181,12 +177,6 @@ function SkeletonDiffCard({ lines }: { lines: `${number}%`[] }) {
   );
 }
 
-/**
- * Loading state with the exact geometry of the loaded commit: message
- * card, people group, stat strip, parent group, changed files header,
- * and diff cards, all with the same insets, padding, and line boxes.
- * Known labels render as real text. Nothing moves on load.
- */
 function CommitSkeleton() {
   return (
     <View accessibilityRole="progressbar" accessibilityLabel="Loading commit">
@@ -194,7 +184,6 @@ function CommitSkeleton() {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        {/* Message card */}
         <Rise index={0} style={{ marginHorizontal: 16 }}>
           <GlassSurface>
             <View style={{ paddingHorizontal: 16, paddingVertical: 14 }}>
@@ -217,7 +206,6 @@ function CommitSkeleton() {
           </GlassSurface>
         </Rise>
 
-        {/* People */}
         <Group index={1} header="People">
           <View
             style={{
@@ -234,7 +222,6 @@ function CommitSkeleton() {
           </View>
         </Group>
 
-        {/* Stats */}
         <View style={{ marginTop: 22 }}>
           <Rise index={2} style={{ marginHorizontal: 16 }}>
             <GlassSurface>
@@ -265,12 +252,10 @@ function CommitSkeleton() {
           </Rise>
         </View>
 
-        {/* Parent */}
         <Group index={3} header="Parent">
           <SkeletonListRow />
         </Group>
 
-        {/* Changed files */}
         <Rise index={4} style={{ marginHorizontal: 16, marginTop: 26 }}>
           <Text style={[groupHeader, { marginLeft: 4 }]}>Changed files</Text>
         </Rise>
@@ -380,7 +365,6 @@ export default function CommitScreen() {
         <ErrorState error={commitQuery.error} onRetry={() => void commitQuery.refetch()} />
       ) : (
         <>
-          {/* Full message */}
           <Rise index={0} style={{ marginHorizontal: 16 }}>
             <GlassSurface>
               <View style={{ paddingHorizontal: 16, paddingVertical: 14 }}>
@@ -437,7 +421,6 @@ export default function CommitScreen() {
             </GlassSurface>
           </Rise>
 
-          {/* Author and committer */}
           <Group index={1} header="People">
             <IdentityRow
               label={samePerson(commit.author, commit.committer)
@@ -458,7 +441,6 @@ export default function CommitScreen() {
             ) : null}
           </Group>
 
-          {/* Stats */}
           <View style={{ marginTop: 22 }}>
             <StatGroup
               index={2}
@@ -470,7 +452,6 @@ export default function CommitScreen() {
             />
           </View>
 
-          {/* Parents */}
           {commit.parents.length > 0 ? (
             <Group
               index={3}
@@ -496,7 +477,6 @@ export default function CommitScreen() {
             </Group>
           ) : null}
 
-          {/* Changed files */}
           <Rise index={4} style={{ marginHorizontal: 16, marginTop: 26 }}>
             <Text style={[groupHeader, { marginLeft: 4 }]}>
               Changed files · {commit.files.length}

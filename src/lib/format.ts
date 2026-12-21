@@ -1,17 +1,12 @@
+import { LANGUAGE_COLORS, LANGUAGE_COLOR_FALLBACK, LANGUAGE_COLOR_UNKNOWN } from "@/design/theme";
 const countFormat = new Intl.NumberFormat("en-US");
 
 export function formatCount(value: number): string {
-  // 999,950 and up rounds to 1000.0k, which reads as a bug; use M.
   if (value >= 999_950) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
   if (value >= 10_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
   return countFormat.format(value);
 }
 
-/**
- * Relative labels cached per timestamp and minute bucket. Rows call
- * this on mount while scrolling, and the same timestamps recur
- * across lists; the label only changes when the minute rolls over.
- */
 const relativeCache = new Map<string, { bucket: number; label: string }>();
 
 export function formatRelativeTime(iso: string, now = new Date()): string {
@@ -40,34 +35,7 @@ function relativeLabel(iso: string, now: Date): string {
   return `${Math.floor(months / 12)}y ago`;
 }
 
-// Real language colors, softened slightly for dark surfaces.
-const LANGUAGE_COLORS: Record<string, string> = {
-  TypeScript: "#3178C6",
-  JavaScript: "#E8D44D",
-  Rust: "#DEA584",
-  Go: "#00ADD8",
-  Python: "#5B9BD5",
-  Swift: "#F05138",
-  Kotlin: "#A97BFF",
-  Java: "#B07219",
-  "C++": "#F34B7D",
-  C: "#9B9B9B",
-  "C#": "#6FAE5A",
-  Shell: "#89E051",
-  HTML: "#E34C26",
-  CSS: "#8A6FD6",
-  Ruby: "#CC342D",
-  PHP: "#777BB4",
-  Dart: "#00B4AB",
-  Vue: "#41B883",
-  Lua: "#5B7FB8",
-  Haskell: "#8A6FB8",
-  Scala: "#C22D40",
-  Elixir: "#7A5EA8",
-  Zig: "#EC915C",
-};
-
 export function languageColor(language: string | null): string {
-  if (!language) return "#7E8A9E";
-  return LANGUAGE_COLORS[language] ?? "#A6B2C4";
+  if (!language) return LANGUAGE_COLOR_UNKNOWN;
+  return LANGUAGE_COLORS[language] ?? LANGUAGE_COLOR_FALLBACK;
 }

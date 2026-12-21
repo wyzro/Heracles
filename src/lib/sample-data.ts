@@ -1,10 +1,5 @@
 import type { GitHubPerson, GitHubRepository, GitHubUser } from "@/github/types";
 
-/**
- * Sample data for preview mode only. Every value here is fictional and
- * labeled as sample so it can never be mistaken for a real account.
- */
-
 export const sampleUser: GitHubUser = {
   id: -1,
   login: "sample-wyzro",
@@ -150,7 +145,7 @@ npx expo start
 
 > The labor is the network.
 
-| Surface | Material |
+| Surface | Finish |
 | --- | --- |
 | Navigation | Floating glass |
 | Lists | Grouped panels |
@@ -180,10 +175,7 @@ export const sampleFile: FileContent = {
 
 const API_BASE = "https://api.github.com";
 
-/**
- * Typed GitHub client. The token only ever
- * travels to api.github.com.
- */
+// The token only ever travels to the API host.
 export class GitHubClient {
   private readonly token: string;
 

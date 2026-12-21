@@ -16,14 +16,7 @@ import {
 import { useReducedMotion } from "@/design/motion";
 import { colors, mono } from "@/design/theme";
 import { useThemeScheme } from "@/lib/theme";
-
-/**
- * Native code viewer. Highlighting comes from the owned tokenizer in
- * highlight.ts and renders as nested native text, so selection, wrap,
- * and scrolling stay platform behavior. Long lines scroll horizontally
- * and are never clipped; wrap is a user toggle. Very large files fall
- * back to plain text and render in pages so opening one stays cheap.
- */
+import { usePreferences } from "@/lib/preferences";
 
 export const CODE_FONT_SIZE = 12.5;
 export const CODE_LINE_HEIGHT = 19;
@@ -32,7 +25,6 @@ const INITIAL_VISIBLE_LINES = 2_000;
 const VISIBLE_LINE_PAGE = 2_000;
 const ANIMATED_ROWS = 40;
 
-/** One highlighted line of code as nested native text. */
 export const HighlightedLine = memo(function HighlightedLine({
   tokens,
   fontSize = CODE_FONT_SIZE,
@@ -130,9 +122,10 @@ const CodeRow = memo(function CodeRow({
 
 export function CodeView({ code, fileName }: { code: string; fileName: string }) {
   const reduced = useReducedMotion();
-  const [wrap, setWrap] = useState(false);
+  const prefs = usePreferences();
+  const [wrap, setWrap] = useState(prefs.codeWrap);
   const [copied, setCopied] = useState(false);
-  const [fontSize, setFontSize] = useState(CODE_FONT_SIZE);
+  const [fontSize, setFontSize] = useState(prefs.codeFontSize);
   const [visibleLines, setVisibleLines] = useState(INITIAL_VISIBLE_LINES);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -148,7 +141,10 @@ export function CodeView({ code, fileName }: { code: string; fileName: string })
   );
 
   const language = useMemo(() => detectLanguage(fileName), [fileName]);
-  const highlighted = useMemo(() => withinHighlightBudget(code), [code]);
+  const highlighted = useMemo(
+    () => prefs.syntaxHighlighting && withinHighlightBudget(code),
+    [code, prefs.syntaxHighlighting],
+  );
   const tokenLines = useMemo<Token[][]>(() => {
     const source = code.replace(/\n$/, "");
     if (!highlighted) return source.split("\n").map(plainLine);

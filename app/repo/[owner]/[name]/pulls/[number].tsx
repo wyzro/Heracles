@@ -321,10 +321,6 @@ const REACTIONS: { key: ReactionKey; content: string; label: string; Icon: typeo
   { key: "eyes", content: "eyes", label: "eyes", Icon: Eye },
 ];
 
-/**
- * Tap to react. The count moves at once, then reconciles with a refetch.
- * A failure rolls the count back and says why, in place.
- */
 function ReactionRow({
   owner, name, number, reactions, onReacted,
 }: {
@@ -586,12 +582,6 @@ const CommentRow = memo(function CommentRow({
     </View>
   );
 });
-/**
- * Floating composer, shared in spirit with the issue thread.
- * Pull request conversation uses the issue comments API on GitHub,
- * so the same hooks post here. It floats outside the scroll view so
- * the tab bar and the thread can never bury it.
- */
 function Composer({
   owner, name, number,
 }: {
@@ -878,7 +868,6 @@ export default function PullDetail() {
                 </View>
               </Group>
 
-
               <Group index={2} header="Details" style={{ marginTop: 16 }}>
                 <DetailRow
                   icon={<Users size={18} color={colors.muted} />}
@@ -959,7 +948,6 @@ export default function PullDetail() {
                   )}
                 </View>
               </Group>
-
 
               <Group index={5} header="Reactions" style={{ marginTop: 16 }}>
                 <ReactionRow
@@ -1318,7 +1306,6 @@ export default function PullDetail() {
                   )}
                 </Group>
               ) : null}
-
 
               <Text
                 style={{

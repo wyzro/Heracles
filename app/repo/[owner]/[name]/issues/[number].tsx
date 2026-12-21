@@ -148,10 +148,6 @@ const REACTIONS: {
   { key: "eyes", content: "eyes", label: "eyes", Icon: Eye },
 ];
 
-/**
- * Tap to react. The count moves at once, then reconciles with a refetch.
- * A failure rolls the count back and says why, in place.
- */
 function ReactionRow({
   owner, name, number, reactions, onReacted,
 }: {
@@ -276,11 +272,6 @@ const CommentRow = memo(function CommentRow({
     </View>
   );
 });
-/**
- * Floating composer. It lives outside the scroll view so it is
- * never buried under the thread or the tab bar, and the scaffold
- * reserves bottom space so the last comment can scroll clear of it.
- */
 function Composer({
   owner, name, number,
 }: {
@@ -441,7 +432,6 @@ export default function IssueDetail() {
       setState.mutate(next, { onSuccess: () => haptic() });
     };
     if (Platform.OS === "web") {
-      // React Native Web Alert cannot report which button was pressed.
       const confirm = (globalThis as { confirm?: (text: string) => boolean }).confirm;
       if (confirm ? confirm(`${verb} issue?\n\n${message}`) : true) run();
       return;

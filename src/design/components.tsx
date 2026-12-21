@@ -51,18 +51,10 @@ import {
   rowSubtitle,
   rowTitle,
 } from "@/design/theme";
+import { avatarPixelSize } from "@/lib/preferences";
 
 export { colors };
 
-/**
- * Glass material layers, absolute fill: real blur, a mode aware
- * tint for legibility, and a faint sheen. iOS blurs natively and
- * web uses backdrop-filter. Android blur needs a target view, so
- * there the tint alone carries the material and runs stronger.
- * Glass belongs to the floating control layer only: circular
- * chrome buttons, search, segmented controls, and sheets. Content
- * sections are solid panels separated by whitespace.
- */
 export function GlassBackdrop({
   intensity = 52,
   specular = false,
@@ -111,12 +103,6 @@ export function GlassBackdrop({
   );
 }
 
-/**
- * Floating glass surface: blur and tint over whatever scrolls
- * beneath, a whisper of edge definition, and a soft tinted shadow
- * that runs lighter in light mode. For floating chrome, sheets,
- * search, and segmented controls.
- */
 export function GlassSurface({
   children,
   style,
@@ -150,11 +136,6 @@ export function GlassSurface({
   );
 }
 
-/**
- * Floating circular glass button: the only top chrome shape.
- * No bar behind it, no divider under it. Content scrolls beneath
- * and the blur keeps the icon legible. 44px target, spring press.
- */
 export function FloatingButton({
   label,
   onPress,
@@ -183,7 +164,6 @@ export function FloatingButton({
   );
 }
 
-/** Toolbar actions are floating circular glass buttons. */
 export function ToolbarButton({
   label,
   onPress,
@@ -200,10 +180,6 @@ export function ToolbarButton({
   );
 }
 
-/**
- * Floating glass pill with a short label, for contextual actions
- * such as Edit. Same material as the circular buttons.
- */
 export function FloatingPill({
   label,
   onPress,
@@ -232,16 +208,6 @@ export function FloatingPill({
   );
 }
 
-/**
- * Tab screen scaffold: ambient ground, scrolling content, and
- * floating chrome over it. There is no header bar, no background
- * strip, and no dividing line; the header row holds floating
- * circular glass buttons and, by default, a quiet title that fades
- * as content scrolls beneath. The tab bar sits in layout flow
- * below the scene, so bottom padding is plain breathing room.
- * Pull to
- * refresh stays native with a haptic tick on trigger.
- */
 export function ScreenScaffold({
   title,
   fragment,
@@ -257,19 +223,11 @@ export function ScreenScaffold({
   title: string;
   fragment?: string;
   toolbar?: ReactNode;
-  /** Custom top chrome replacing mark, title, and toolbar. */
   header?: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
   onEndReached?: () => void;
   bottomInset?: number;
-  /**
-   * The child is a VirtualList that owns scrolling. The scaffold
-   * supplies the collapsing header handler, refresh control, and
-   * insets through context instead of wrapping in a ScrollView, and
-   * pagination triggers from the list threshold rather than scroll
-   * position.
-   */
   virtualized?: boolean;
   children: ReactNode;
 }) {
@@ -278,9 +236,6 @@ export function ScreenScaffold({
   const navHeight = insets.top + 52;
   const { scrollHandler, largeTitleStyle } =
     useCollapsingHeader(virtualized ? undefined : onEndReached);
-  // Stable identities: a fresh context value or refresh control on
-  // every scaffold render re-renders the VirtualList subtree even
-  // when only the refresh spinner state changed.
   const onRefreshRef = useRef(onRefresh);
   onRefreshRef.current = onRefresh;
   const onEndReachedRef = useRef(onEndReached);
@@ -370,12 +325,6 @@ export function ScreenScaffold({
   );
 }
 
-/**
- * Grouped section: one solid panel step above the ground, no
- * border and no dividing lines. Separation comes from whitespace,
- * the surface step, and a soft tinted shadow in light mode.
- * Groups rise in with a capped stagger. Pass index in screen order.
- */
 export function Group({
   header,
   footer,
@@ -415,17 +364,11 @@ export function Group({
   );
 }
 
-/**
- * Row separation is whitespace, never a line. This keeps the old
- * call sites and their geometry: a 1px transparent spacer, so row
- * rhythm and fixed-height list math stay exactly as measured.
- */
 export function Separator({ inset = 16 }: { inset?: number }) {
   void inset;
   return <View style={{ height: 1 }} />;
 }
 
-/** Bare icon. No tile, no background, one alignment edge. */
 export function IconSquare({
   children,
 }: {
@@ -440,7 +383,6 @@ export function IconSquare({
   );
 }
 
-/** Standard grouped list row: icon, title, subtitle, value, chevron. */
 export const ListRow = memo(function ListRow({
   icon,
   title,
@@ -533,14 +475,6 @@ export const ListRow = memo(function ListRow({
   );
 });
 
-/**
- * Avatar at display size. The image service is asked for a sized
- * variant (64px for inline avatars, 96px for rows, up to 192px for
- * profile headers) instead of the full original, and the image
- * renders plainly with no fade: rows
- * recycle while scrolling, so a per-row entrance would replay
- * constantly. Memoized so a busy sibling row never re-renders it.
- */
 export const Avatar = memo(function Avatar({
   uri,
   login,
@@ -580,13 +514,11 @@ export const Avatar = memo(function Avatar({
 
 function sizedAvatarUrl(uri: string, displaySize: number): string {
   if (!uri.includes("avatars.githubusercontent.com")) return uri;
-  const pixels =
-    displaySize <= 24 ? 64 : displaySize <= 44 ? 96 : displaySize <= 64 ? 128 : 192;
+  const pixels = avatarPixelSize(displaySize);
   if (/[?&]s=\d+/.test(uri)) return uri.replace(/([?&]s=)\d+/, `$1${pixels}`);
   return `${uri}${uri.includes("?") ? "&" : "?"}s=${pixels}`;
 }
 
-/** Plain small status text. No pill, no background. */
 export function Badge({
   label: text,
   tone = "muted",
@@ -600,12 +532,6 @@ export function Badge({
   );
 }
 
-/**
- * Fixed slot for button status: spinner while loading, check on
- * success, empty otherwise. The slot width never changes, so the
- * label beside it never shifts. Shared by the primary button and
- * the custom pill buttons for star, follow, and comment actions.
- */
 export function ButtonStatusIcon({
   loading = false,
   success = false,
@@ -638,12 +564,6 @@ export function ButtonStatusIcon({
   );
 }
 
-/**
- * Primary action: acid pill, spring press. Loading shows a spinner
- * inside the button and success morphs to a check, both in a slot
- * pinned to the leading edge so the centered label and the button
- * width stay stable through every state.
- */
 export function PrimaryButton({
   label: text,
   onPress,
@@ -692,13 +612,6 @@ export function PrimaryButton({
   );
 }
 
-/**
- * Segmented control with a sliding thumb. The thumb is measured
- * from the container and springs between equal segments on the UI
- * thread; before the first layout (and under reduced motion) the
- * selected segment simply paints its own background, so the control
- * is never blank or collapsed. Labels and counts sit inline.
- */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -795,11 +708,6 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-/**
- * Search field: floating glass pill, clear button, cancel while
- * editing. Focus springs a ring and a slight scale. Cancel slides
- * in by animating its width, so the field itself contracts like iOS.
- */
 export function SearchField({
   value,
   onChangeText,
@@ -924,12 +832,6 @@ export function SearchField({
   );
 }
 
-/**
- * Skeleton matching final list geometry per row type, so content
- * arrival causes no layout shift: person rows are 68 tall with a 44
- * avatar, repository rows 76 with a 36 icon square, notification rows
- * 68 with dot plus 36 icon square. Shimmer is subtle, no top strip.
- */
 export function SkeletonRows({
   count = 6,
   variant = "person",
@@ -969,7 +871,6 @@ export function SkeletonRows({
   );
 }
 
-/** Stat strip skeleton: same card, height, and dividers as StatGroup. */
 export function SkeletonStatStrip({ cells = 4 }: { cells?: number }) {
   return (
     <View style={{ marginHorizontal: 16 }}>
@@ -1002,12 +903,6 @@ export function EmptyState({ title }: { title: string; body?: string }) {
   );
 }
 
-/**
- * Designed error card. Repository context distinguishes a true missing
- * repository from one a fine grained token cannot see: GitHub returns
- * 404 for private repositories outside the token selected access, so
- * the copy points at token repository access instead of a dead end.
- */
 export function ErrorState({
   error,
   onRetry,
@@ -1077,7 +972,6 @@ export function ErrorState({
   );
 }
 
-/** Inline banner: auto height, never clips wrapped text, optional dismiss. */
 export function Banner({
   tone,
   message,
@@ -1134,7 +1028,6 @@ export function Banner({
   );
 }
 
-/** Token visibility toggle with an animated icon swap, 44px target. */
 export function VisibilityToggle({
   visible,
   label,
@@ -1173,7 +1066,6 @@ export function VisibilityToggle({
   );
 }
 
-/** Preview needs no chrome. Sample data speaks for itself. */
 export function PreviewBanner() {
   return null;
 }

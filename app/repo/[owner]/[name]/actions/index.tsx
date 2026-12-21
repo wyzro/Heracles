@@ -45,8 +45,6 @@ export default function ActionsScreen() {
   const workflows = useMemo(() => flattenPages(workflowsQuery.data), [workflowsQuery.data]);
   const runs = useMemo(() => flattenPages(runsQuery.data), [runsQuery.data]);
 
-  // Workflows and runs flatten into one virtualized list. Runs grow
-  // on scroll; workflows stay at their first page above them.
   const items = useMemo<ActionItem[]>(() => {
     const flattened: ActionItem[] = [
       { kind: "header", key: "header-workflows", label: "Workflows", first: true },

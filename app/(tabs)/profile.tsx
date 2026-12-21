@@ -64,7 +64,6 @@ function StatDivider() {
   );
 }
 
-/** Plain 44px icon button aligned with the Edit action row. */
 function ActionIconButton({
   label, onPress, children,
 }: {
@@ -91,13 +90,6 @@ function ActionIconButton({
   );
 }
 
-/**
- * Professional profile placement: a normal header row with the
- * title left and settings right, centered identity, one aligned
- * action row (Edit profile, share, appearance), a stats panel,
- * then one section at a time. Nothing floats in a corner and no
- * control is orphaned between blocks.
- */
 export default function Profile() {
   const { scheme, toggleScheme } = useTheme();
   const router = useRouter();

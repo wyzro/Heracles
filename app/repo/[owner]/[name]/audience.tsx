@@ -72,7 +72,6 @@ export default function AudienceScreen() {
   );
 
   const repoQuery = useRepository(owner, name);
-  // Only the visible tab loads; the others stay lazy until selected.
   const starsQuery = useStargazers(owner, name, tab === "stars");
   const forksQuery = useForks(owner, name, tab === "forks");
   const watchersQuery = useWatchers(owner, name, tab === "watchers");

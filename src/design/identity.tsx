@@ -4,11 +4,6 @@ import Svg, { Defs, Ellipse, Path, RadialGradient, Rect, Stop } from "react-nati
 import { colors } from "@/design/theme";
 import { useThemeScheme } from "@/lib/theme";
 
-/**
- * The Heracles mark, kept small and refined: two pillars joined by a
- * stepped crossbar forming an H, one node at the crossing.
- * Sign in and empty states only. No illustration, no poster.
- */
 export function Mark({
   size = 28,
   color = colors.text,
@@ -28,12 +23,6 @@ export function Mark({
   );
 }
 
-/**
- * Solid ground with one faint acid glow at the top, easing to
- * transparent well before mid-screen. Quieter in light mode so the
- * off-white stays clean. Identical on web and Android through
- * react-native-svg.
- */
 export function AmbientBackground() {
   const scheme = useThemeScheme();
   const glow = scheme === "light" ? 0.05 : 0.08;

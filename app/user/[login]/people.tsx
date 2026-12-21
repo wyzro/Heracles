@@ -31,17 +31,12 @@ export default function UserPeople() {
   const currentUser = useCurrentUser();
   const { isPreview } = useSession();
   const userQuery = useUser(login);
-  // Both sides load their first page; only the visible list grows on
-  // scroll. Own connections stay at their first page and only feed
-  // the mutual and following labels.
   const followers = usePeople(login, "followers");
   const following = usePeople(login, "following");
   const ownFollowers = useFollowers();
   const ownFollowing = useFollowing();
   const followMutation = useFollowMutation();
 
-  // A deep link or a new profile can change the requested kind while
-  // this screen stays mounted. Follow the param when it changes.
   useEffect(() => {
     setSegment(initialKind);
   }, [initialKind, login]);

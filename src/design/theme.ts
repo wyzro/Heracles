@@ -1,25 +1,5 @@
 import type { TextStyle } from "react-native";
 
-/**
- * One design system, two fully designed modes.
- *
- * Light: soft off-white ground, ink text, white panels lifted by a
- * tinted shadow instead of a border, acid deepened where it carries
- * text so contrast holds. Dark: cool neutral layers, soft bone text,
- * acid at full signature strength. Both share the same geometry,
- * type, and spacing; only the palette changes.
- *
- * `colors` is the live palette. Every style in the app is computed
- * inline at render time from this object, so switching modes swaps
- * the palette values in place and re-renders the tree once. No
- * component needs a theme prop, and list virtualization is untouched.
- * The few module level style objects below are updated in place too.
- *
- * Semantic colors keep their meaning in both modes: merged violet,
- * closed red, open emerald, pending amber, info blue. Meaning is
- * never carried by color alone; callers pair an icon or label.
- */
-
 export type ColorScheme = "light" | "dark";
 
 export interface Palette {
@@ -79,20 +59,16 @@ export interface Palette {
   removed: string;
   removedSoft: string;
   star: string;
-  /** Neutral washes for quiet fills, strongest last. */
   washFaint: string;
   wash: string;
   washStrong: string;
   washBar: string;
   skeleton: string;
-  /** Transparent stop matching the wash hue, for color interpolation. */
   fadeFrom: string;
-  /** Code token tints with no other UI role. */
   codeString: string;
   codeNumber: string;
   codeType: string;
   codeProperty: string;
-  /** Contribution graph intensity steps, empty first. */
   graphLevels: readonly string[];
 }
 
@@ -236,23 +212,97 @@ export const lightPalette: Palette = {
   graphLevels: ["#E4E8DE", "#B7D9C2", "#7FBE97", "#3E9B66", "#1C7447"],
 };
 
-/** The live palette. Mutated in place by applyColorScheme. */
+export type AccentId = "acid" | "violet" | "blue" | "pink" | "orange" | "teal" | "neutral";
+
+export interface AccentVariant {
+  accent: string;
+  accentPressed: string;
+  accentText: string;
+  onAccent: string;
+}
+
+export interface AccentChoice {
+  id: AccentId;
+  label: string;
+  dark: AccentVariant;
+  light: AccentVariant;
+}
+
+export const ACCENT_CHOICES: readonly AccentChoice[] = [
+  { id: "acid", label: "Acid",
+    dark: { accent: "#C8F04A", accentPressed: "#AED63E", accentText: "#C8F04A", onAccent: "#12160A" },
+    light: { accent: "#A9DA3C", accentPressed: "#93C22E", accentText: "#4C680E", onAccent: "#141A08" } },
+  { id: "violet", label: "Violet",
+    dark: { accent: "#B79CFF", accentPressed: "#9F7FF5", accentText: "#C4AEFF", onAccent: "#1B1035" },
+    light: { accent: "#6543C4", accentPressed: "#5436A8", accentText: "#6543C4", onAccent: "#FBFAFF" } },
+  { id: "blue", label: "Blue",
+    dark: { accent: "#6EA8FE", accentPressed: "#4F8EF7", accentText: "#8FB8FF", onAccent: "#0A1628" },
+    light: { accent: "#205BD1", accentPressed: "#1A4CAE", accentText: "#1D4FA1", onAccent: "#F7FAFF" } },
+  { id: "pink", label: "Pink",
+    dark: { accent: "#F28BB4", accentPressed: "#E56FA0", accentText: "#F7A8C4", onAccent: "#2A0F1C" },
+    light: { accent: "#C2336B", accentPressed: "#A82A5C", accentText: "#B02A5E", onAccent: "#FFF7FA" } },
+  { id: "orange", label: "Orange",
+    dark: { accent: "#F5A65B", accentPressed: "#E88F3C", accentText: "#F8BC82", onAccent: "#2A1708" },
+    light: { accent: "#E67E22", accentPressed: "#CC6A15", accentText: "#9A4A08", onAccent: "#2A1708" } },
+  { id: "teal", label: "Teal",
+    dark: { accent: "#4FD1C5", accentPressed: "#35B8AB", accentText: "#7FE0D6", onAccent: "#062622" },
+    light: { accent: "#0B7D7C", accentPressed: "#096B6A", accentText: "#0B6B6A", onAccent: "#F2FBFA" } },
+  { id: "neutral", label: "Neutral",
+    dark: { accent: "#DDE3EC", accentPressed: "#C3CCDA", accentText: "#DDE3EC", onAccent: "#12161D" },
+    light: { accent: "#3E463A", accentPressed: "#2E362B", accentText: "#2E362B", onAccent: "#FCFCFA" } },
+] as const;
+
+export function accentChoice(id: AccentId): AccentChoice {
+  return ACCENT_CHOICES.find((choice) => choice.id === id) ?? (ACCENT_CHOICES[0] as AccentChoice);
+}
+
+function withAlpha(hex: string, alpha: number): string {
+  const value = parseInt(hex.slice(1), 16);
+  const r = (value >> 16) & 255;
+  const g = (value >> 8) & 255;
+  const b = value & 255;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+export const LANGUAGE_COLORS: Record<string, string> = {
+  TypeScript: "#3178C6", JavaScript: "#E8D44D", Rust: "#DEA584", Go: "#00ADD8",
+  Python: "#5B9BD5", Swift: "#F05138", Kotlin: "#A97BFF", Java: "#B07219",
+  "C++": "#F34B7D", C: "#9B9B9B", "C#": "#6FAE5A", Shell: "#89E051",
+  HTML: "#E34C26", CSS: "#8A6FD6", Ruby: "#CC342D", PHP: "#777BB4",
+  Dart: "#00B4AB", Vue: "#41B883", Lua: "#5B7FB8", Haskell: "#8A6FB8",
+  Scala: "#C22D40", Elixir: "#7A5EA8", Zig: "#EC915C",
+};
+export const LANGUAGE_COLOR_FALLBACK = "#A6B2C4";
+export const LANGUAGE_COLOR_UNKNOWN = "#7E8A9E";
+
 export const colors: Palette = { ...darkPalette };
 
 let currentScheme: ColorScheme = "dark";
+let currentAccent: AccentId = "acid";
+
+export function activeAccent(): AccentId {
+  return currentAccent;
+}
 
 export function activeColorScheme(): ColorScheme {
   return currentScheme;
 }
 
-/**
- * Swap the live palette and the shared text styles to a scheme.
- * Callers re-render the tree afterwards; every inline style then
- * reads the new values.
- */
-export function applyColorScheme(scheme: ColorScheme): void {
+export function applyColorScheme(scheme: ColorScheme, accent: AccentId = currentAccent): void {
   currentScheme = scheme;
+  currentAccent = accent;
   Object.assign(colors, scheme === "light" ? lightPalette : darkPalette);
+  const variant = accentChoice(accent)[scheme];
+  colors.accent = variant.accent;
+  colors.accentPressed = variant.accentPressed;
+  colors.accentText = variant.accentText;
+  colors.onAccent = variant.onAccent;
+  colors.accentSoft = withAlpha(variant.accent, scheme === "light" ? 0.14 : 0.14);
+  colors.accentBorder = withAlpha(variant.accentText, 0.42);
+  colors.whisper = variant.accentText;
+  colors.whisperSoft = withAlpha(variant.accentText, 0.35);
+  colors.whisperPink = variant.accentText;
+  colors.whisperBlue = variant.accentText;
   const styles: { style: TextStyle; color: string }[] = [
     { style: largeTitle, color: colors.text },
     { style: fragment, color: colors.secondary },
@@ -266,22 +316,13 @@ export function applyColorScheme(scheme: ColorScheme): void {
   }
 }
 
-/**
- * Radius scale, one geometry for every surface. Nested surfaces
- * step down one tier so inner corners stay optically concentric
- * with their parent: sheet 28 holds cards 20 holds controls 14
- * holds chips 10. The dock is a true pill; its raised center
- * button is a true circle. Nothing uses an off-scale radius.
- */
 export const radius = {
   xs: 6, sm: 10, md: 14, lg: 20, xl: 28,
   group: 20, control: 14, sheet: 28, dock: 999, pill: 999, iconSquare: 0,
 } as const;
 
-/** 4pt spacing rhythm. Every margin and padding lands on this grid. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-/** Shared layout grid. Screens use these instead of ad hoc values. */
 export const layout = {
   screenInset: 16,
   rowInset: 16,
@@ -305,12 +346,6 @@ export const fonts = {
   serifItalic: "HeraclesSerifItalic",
 } as const;
 
-/**
- * Type scale. One sans family carries every functional role with
- * distinct loaded weights; hierarchy comes from size, weight, and
- * spacing. Space Mono is for usernames, counts, and code-adjacent
- * values, always tabular where numbers align.
- */
 export const typeScale = {
   largeTitle: { fontFamily: fonts.bodyBold, fontSize: 29, lineHeight: 34, letterSpacing: -0.6 },
   fragment: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21 },

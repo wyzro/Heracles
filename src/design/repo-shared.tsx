@@ -9,8 +9,6 @@ import { describeError } from "@/github/errors";
 import { runStatusColor } from "@/design/semantic";
 import { colors, fonts, mono } from "@/design/theme";
 
-/** Shared pieces for repository sub-screens. Not a route. */
-
 export function firstParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
@@ -50,7 +48,6 @@ export function formatDate(iso: string | null | undefined): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-/** Lowercase file extension without the dot, or "" for dotfiles and bare names. */
 export function extensionOf(name: string): string {
   const dot = name.lastIndexOf(".");
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
@@ -60,7 +57,6 @@ export const IMAGE_EXTENSIONS = new Set([
   "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif", "tiff",
 ]);
 
-/** Plain status label for a workflow run, job, or step. No pill. */
 export function statusLabel(status: string, conclusion: string | null): string {
   if (status === "completed") {
     switch (conclusion) {
@@ -90,7 +86,6 @@ export function isRunActive(status: string): boolean {
   return ["in_progress", "queued", "waiting", "pending", "requested"].includes(status);
 }
 
-/** Bare 20px status icon. Shape and label carry meaning, not hue. */
 export function StatusIcon({ status, conclusion, size = 20 }: {
   status: string;
   conclusion: string | null;
@@ -131,7 +126,6 @@ export function StatusIcon({ status, conclusion, size = 20 }: {
   );
 }
 
-/** Inline section error: icon, plain text, retry. Keeps other sections alive. */
 export function SectionError({ error, onRetry, note }: {
   error: unknown;
   onRetry: () => void;
@@ -180,8 +174,6 @@ export function SectionLoading() {
   );
 }
 
-/** Secondary action button. Glass fill, radius 12, 44px target.
- * Filled variant is the white primary. */
 export function ActionButton({
   label, icon, onPress, disabled = false, loading = false, success = false, filled = false,
 }: {

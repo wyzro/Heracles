@@ -15,19 +15,6 @@ import { Fade } from "@/design/motion";
 import { colors, fonts, mono } from "@/design/theme";
 import { useThemeScheme } from "@/lib/theme";
 
-/**
- * Safe markdown renderer owned by Heracles.
- *
- * Why not a library: the maintained React Native markdown packages either
- * render through a WebView, pull a large dependency tree, or style through
- * global rule overrides that fight the design system. This renderer
- * parses a practical flavored markdown subset (headings, paragraphs, lists,
- * task lists, code fences, tables, blockquotes, images, links, emphasis,
- * inline code, strikethrough) into native views. Raw HTML is never
- * executed; tags are stripped to text. Links open externally only for
- * http and https URLs.
- */
-
 function openLink(url: string) {
   if (/^https?:\/\//i.test(url)) void Linking.openURL(url);
 }
@@ -111,13 +98,6 @@ const CODE_BLOCK_INITIAL_LINES = 400;
 const CODE_BLOCK_LINE_PAGE = 400;
 const CODE_BLOCK_MAX_HIGHLIGHT_CHARS = 60_000;
 
-/**
- * Fenced code block: highlighted with the owned tokenizer, one clean
- * border, language label and copy in the header, and horizontal scroll
- * inside the block so long lines are never clipped at the right edge.
- * The scroll content keeps right padding, so the last character always
- * has breathing room when scrolled to the end.
- */
 const CodeBlock = memo(function CodeBlock({ code, info }: { code: string; info: string }) {
   useThemeScheme();
   const [copied, setCopied] = useState(false);

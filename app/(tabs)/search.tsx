@@ -28,12 +28,6 @@ type Kind = "repositories" | "people" | "issues" | "code" | "topics";
 const RECENT_SEARCHES_KEY = "heracles.recent-searches";
 const MAX_RECENT_SEARCHES = 8;
 
-/**
- * Recent searches are best effort: storage failures (including web,
- * where SecureStore has no implementation) never block searching.
- * The stored value is validated instead of trusted, so a corrupted
- * or hand edited entry cannot crash the screen.
- */
 async function loadRecentSearches(): Promise<string[]> {
   try {
     const Store = await import("expo-secure-store");
@@ -55,7 +49,6 @@ async function saveRecentSearches(terms: string[] | null): Promise<void> {
     if (terms === null) await Store.deleteItemAsync(RECENT_SEARCHES_KEY);
     else await Store.setItemAsync(RECENT_SEARCHES_KEY, JSON.stringify(terms));
   } catch {
-    // Best effort only; see loadRecentSearches.
   }
 }
 
@@ -160,8 +153,6 @@ export default function Search() {
   const issues = useSearchIssues(kind === "issues" ? query : "");
   const code = useSearchCode(kind === "code" ? query : "");
   const topics = useSearchTopics(kind === "topics" ? query : "");
-  // Connection lists only feed the people results, so they load
-  // lazily when that tab opens and stay at their first page.
   const followers = useFollowers(kind === "people");
   const following = useFollowing(kind === "people");
   const followMutation = useFollowMutation();
@@ -177,8 +168,6 @@ export default function Search() {
   const repositoryEntries = useMemo(() => flattenPages(repositories.data), [repositories.data]);
   const peopleEntries = useMemo(() => flattenPages(people.data), [people.data]);
   const issueEntries = useMemo(() => flattenPages(issues.data), [issues.data]);
-  // flattenPages dedupes by sha, which would collapse the same blob
-  // appearing in several repositories. Dedupe code by repo and path.
   const codeEntries = useMemo(() => {
     const seen = new Set<string>();
     return (code.data?.pages.flat() ?? []).filter((entry) => {

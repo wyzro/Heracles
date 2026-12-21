@@ -241,7 +241,6 @@ export default function FilesScreen() {
           <>
           {isPreview ? <PreviewBanner /> : null}
 
-          {/* Branch and breadcrumb */}
           <View style={{ paddingHorizontal: 20, flexDirection: "row", alignItems: "center" }}>
             <View
               accessibilityLabel={`Branch ${branch}`}

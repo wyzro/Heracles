@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  ACCENT_CHOICES,
+  activeAccent,
   activeColorScheme,
   applyColorScheme,
   colors,
@@ -56,6 +58,41 @@ describe("palettes", () => {
         );
       }
     }
+  });
+});
+
+describe("accent choices", () => {
+  test("every accent is contrast-safe in both modes", () => {
+    for (const choice of ACCENT_CHOICES) {
+      for (const scheme of ["light", "dark"]) {
+        const variant = choice[scheme];
+        const ground = scheme === "light" ? lightPalette.bg : darkPalette.bg;
+        const panel = scheme === "light" ? lightPalette.panel : darkPalette.panel;
+        assert.ok(
+          contrast(variant.onAccent, variant.accent) >= 4.5,
+          `${choice.id} ${scheme} onAccent`,
+        );
+        assert.ok(
+          contrast(variant.accentText, ground) >= 4.5,
+          `${choice.id} ${scheme} accentText on bg: ${contrast(variant.accentText, ground).toFixed(2)}`,
+        );
+        assert.ok(
+          contrast(variant.accentText, panel) >= 4.5,
+          `${choice.id} ${scheme} accentText on panel`,
+        );
+      }
+    }
+  });
+
+  test("applying an accent swaps only accent tokens", () => {
+    applyColorScheme("dark", "violet");
+    assert.equal(activeAccent(), "violet");
+    assert.equal(colors.accent, "#B79CFF");
+    assert.equal(colors.bg, darkPalette.bg);
+    applyColorScheme("light", "teal");
+    assert.equal(colors.accentText, "#0B6B6A");
+    applyColorScheme("dark", "acid");
+    assert.equal(colors.accent, darkPalette.accent);
   });
 });
 

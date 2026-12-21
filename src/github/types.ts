@@ -63,7 +63,6 @@ export interface FileContent {
   path: string;
   size: number;
   sha: string;
-  /** Decoded UTF-8 text, or null for binary or oversized files. */
   text: string | null;
   isBinary: boolean;
   downloadUrl: string | null;
@@ -165,21 +164,16 @@ export interface CommitSummary {
   authorLogin: string | null;
   authorAvatarUrl: string | null;
   authorName: string;
-  /** Author date, ISO 8601. */
   date: string;
   committerLogin: string | null;
   committerAvatarUrl: string | null;
   committerName: string;
-  /** Committer date, ISO 8601. */
   committerDate: string;
-  /** True when the commit signature verified. */
   verified: boolean;
-  /** Parent commit SHAs, empty for a root commit. */
   parents: string[];
   htmlUrl: string;
 }
 
-/** One side of a commit identity. Email is never mapped or shown. */
 export interface CommitIdentity {
   name: string;
   login: string | null;
@@ -202,9 +196,7 @@ export interface CommitFile {
   additions: number;
   deletions: number;
   changes: number;
-  /** Unified diff hunk text. Absent for binary or very large files. */
   patch?: string;
-  /** Set when the file was renamed or copied. */
   previousFilename?: string;
   blobUrl: string | null;
 }
@@ -214,7 +206,6 @@ export interface CommitDetail extends CommitSummary {
   committer: CommitIdentity;
   stats: { additions: number; deletions: number; total: number };
   files: CommitFile[];
-  /** True when the file list hit the upstream cap and may be partial. */
   filesTruncated: boolean;
 }
 
@@ -243,7 +234,6 @@ export interface NotificationItem {
   updatedAt: string;
   title: string;
   subjectType: string;
-  /** API URL of the subject, used to resolve navigation. */
   subjectUrl: string | null;
   repoFullName: string;
   repoOwnerLogin: string;
@@ -274,10 +264,8 @@ export interface CommunityProfile { healthPercentage: number; description: strin
 export interface TrafficInfo { viewsCount: number; viewsUniques: number; clonesCount: number; clonesUniques: number; topPaths: { path: string; title: string; count: number; uniques: number }[]; topReferrers: { referrer: string; count: number; uniques: number }[] }
 export interface CommitActivityWeek { week: number; total: number; days: number[] }
 
-/** One activity feed event, mapped from the events timeline. */
 export interface FeedEvent {
   id: string;
-  /** Raw upstream type, kept for icon and copy decisions. */
   type: string;
   actorLogin: string;
   actorAvatarUrl: string;
@@ -285,17 +273,13 @@ export interface FeedEvent {
   repoOwnerLogin: string;
   repoName: string;
   createdAt: string;
-  /** Payload action verb when present: opened, closed, started... */
   action: string | null;
-  /** Branch or tag name for push, create, and delete events. */
   ref: string | null;
   refType: string | null;
   headSha: string | null;
-  /** Issue, pull request, or discussion number. */
   number: number | null;
   title: string | null;
   isPullRequest: boolean;
-  /** Short detail line: comment excerpt, commit message, description. */
   detail: string | null;
   releaseId: number | null;
   releaseTag: string | null;

@@ -44,8 +44,6 @@ function groupByMonth(commits: CommitSummary[]): CommitSection[] {
   return sections;
 }
 
-/** Shimmer bar centered in a fixed line box, so skeleton text rows
- * occupy exactly the height of the text lines they replace. */
 function SkeletonLine({
   width, lineHeight, barHeight = 12, marginTop = 0,
 }: {
@@ -70,12 +68,6 @@ const SKELETON_ROWS: { title: `${number}%`; body: boolean; meta: `${number}%` }[
   { title: "68%", body: false, meta: "40%" },
 ];
 
-/**
- * Loading state with the exact geometry of the loaded list: same group
- * inset and top margin, month header line box, row padding, avatar,
- * text line boxes, SHA chip, chevron slot, and separator inset.
- * Nothing moves when real commits replace it.
- */
 function CommitsSkeleton() {
   return (
     <View accessibilityRole="progressbar" accessibilityLabel="Loading commits">

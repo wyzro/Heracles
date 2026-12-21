@@ -56,8 +56,6 @@ export default function RepositoryDetailScreen() {
   const [aboutExpanded, setAboutExpanded] = useState(false);
   const isStarred = starOverride ?? starred.data ?? false;
 
-  // Baseline star state, so the displayed count can move with the
-  // optimistic toggle before the repository itself refetches.
   const baselineStarred = useRef<boolean | null>(null);
   useEffect(() => {
     if (baselineStarred.current === null && starred.data !== undefined) {
@@ -176,7 +174,6 @@ export default function RepositoryDetailScreen() {
     >
       {isPreview ? <PreviewBanner /> : null}
 
-      {/* Owner */}
       <Rise index={0}>
       <Pressable
         accessibilityRole="link"
@@ -256,7 +253,6 @@ export default function RepositoryDetailScreen() {
         </Rise>
       ) : null}
 
-      {/* Stats and star */}
       <View style={{ marginTop: 20 }}>
         <StatGroup index={3}
           stats={[
@@ -331,7 +327,6 @@ export default function RepositoryDetailScreen() {
         </Group>
       ) : null}
 
-      {/* About */}
       <Group index={6} header="About">
         <ListRow
           icon={(
@@ -458,7 +453,6 @@ export default function RepositoryDetailScreen() {
         ))}
       </Group>
 
-      {/* README */}
       <Group index={8} header="README">
         {readme.isPending ? (
           <View accessibilityLabel="Loading README" style={{ padding: 18 }}>
@@ -508,7 +502,6 @@ export default function RepositoryDetailScreen() {
         )}
       </Group>
 
-      {/* Inspection */}
       <Group index={5} header="Languages">
         <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14 }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>

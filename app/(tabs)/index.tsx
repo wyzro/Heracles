@@ -1,9 +1,9 @@
-import { memo, useCallback, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import {
-  BookMarked, CircleDot, GitBranch, GitFork, GitPullRequest, Globe,
-  MessageSquare, Package, Star, Tag, Trash2, UserPlus, type LucideIcon,
+  BookMarked, ChevronRight, CircleDot, GitBranch, GitFork, GitPullRequest, Globe,
+  MessageSquare, Package, ShieldCheck, Star, Tag, Trash2, UserPlus, X, type LucideIcon,
 } from "lucide-react-native";
 
 import {
@@ -21,7 +21,11 @@ import type { FeedEvent } from "@/github/types";
 import { topRepositories, useInvolved } from "@/lib/dashboard-data";
 import { formatRelativeTime } from "@/lib/format";
 import { flattenPages, useFeed, useOwnRepositories } from "@/lib/queries";
-import { useCurrentUser } from "@/lib/session";
+import { useCurrentUser, useSession } from "@/lib/session";
+import { checkCapabilities, type CapabilityReport } from "@/github/capabilities";
+import {
+  cacheReport, isReportStale, loadCachedReport, reportIsIncomplete,
+} from "@/lib/capability-cache";
 import { useThemeScheme } from "@/lib/theme";
 
 function eventIcon(event: FeedEvent): LucideIcon {
@@ -45,7 +49,6 @@ function eventIcon(event: FeedEvent): LucideIcon {
   }
 }
 
-/** Verb phrase between actor and repository. */
 function eventVerb(event: FeedEvent): string {
   const action = event.action ?? "";
   switch (event.type) {
@@ -218,6 +221,39 @@ export default function Home() {
   useThemeScheme();
   const router = useRouter();
   const user = useCurrentUser();
+  const { client, notificationsClient, primaryTokenKind, notificationsTokenKind, isPreview } =
+    useSession();
+  const [capability, setCapability] = useState<CapabilityReport | null>(null);
+  const [capabilityDismissed, setCapabilityDismissed] = useState(false);
+  const capabilityStarted = useRef(false);
+
+  useEffect(() => {
+    if (isPreview || !client || capabilityStarted.current) return;
+    capabilityStarted.current = true;
+    let cancelled = false;
+    void (async () => {
+      const cached = await loadCachedReport();
+      if (cancelled) return;
+      if (cached) setCapability(cached);
+      if (!isReportStale(cached)) return;
+      try {
+        const next = await checkCapabilities({
+          primary: client,
+          primaryKind: primaryTokenKind,
+          notifications: notificationsClient,
+          notificationsKind: notificationsTokenKind,
+        });
+        if (cancelled) return;
+        setCapability(next);
+        await cacheReport(next);
+      } catch {
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [client, notificationsClient, primaryTokenKind, notificationsTokenKind, isPreview]);
+
   const feed = useFeed();
   const repositories = useOwnRepositories();
   const pullRequests = useInvolved("pr");
@@ -288,6 +324,41 @@ export default function Home() {
           </View>
         </View>
       </Rise>
+
+      {!capabilityDismissed && reportIsIncomplete(capability) && capability ? (
+        <Rise index={1} style={{ marginHorizontal: 16, marginTop: 18 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Your key unlocks ${capability.readyCount} of ${capability.totalCount} features. Open the token check.`}
+            onPress={() => router.push("/token-check" as Href)}
+            style={({ pressed }) => ({
+              borderRadius: 20, padding: 16,
+              flexDirection: "row", alignItems: "center", gap: 12,
+              backgroundColor: pressed ? colors.glassPressed : colors.pendingSoft,
+            })}
+          >
+            <ShieldCheck size={22} color={colors.pending} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15.5, color: colors.text }}>
+                Your key unlocks {capability.readyCount} of {capability.totalCount} features
+              </Text>
+              <Text style={{ marginTop: 3, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.muted }}>
+                A permission is probably unticked. Tap to see the exact fix.
+              </Text>
+            </View>
+            <ChevronRight size={18} color={colors.faint} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss key check banner"
+              hitSlop={8}
+              onPress={() => setCapabilityDismissed(true)}
+              style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}
+            >
+              <X size={17} color={colors.muted} />
+            </Pressable>
+          </Pressable>
+        </Rise>
+      ) : null}
 
       <SectionHeader
         title="Top repositories"

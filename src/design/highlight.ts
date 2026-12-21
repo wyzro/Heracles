@@ -1,22 +1,5 @@
 import { colors } from "@/design/theme";
 
-/**
- * Lightweight syntax tokenizer owned by Heracles.
- *
- * Why hand written: a general purpose highlighter ships grammars for
- * hundreds of languages, most of which a phone code reader never opens,
- * and renders through web oriented span trees. This module is a single
- * deterministic scanner with small per language tables. It covers the
- * token classes that matter for reading code on a small screen:
- * keywords, strings, comments, numbers, types, function calls,
- * properties, tags and attributes, variables, and punctuation. Output
- * is plain data (lines of tokens), so every renderer stays native text
- * and selection, scrolling, and wrap remain platform behavior.
- *
- * The scanner is heuristic, not a parser. It never throws on malformed
- * input; anything it does not recognize falls back to plain text.
- */
-
 export type TokenKind =
   | "plain"
   | "keyword"
@@ -70,12 +53,6 @@ export type Language =
   | "diff"
   | "plain";
 
-/**
- * Token style for the active mode. Read at render time from the
- * live palette, so code follows light and dark like everything
- * else: acid keywords, quiet strings and types, muted italic
- * comments, semantic added and removed.
- */
 export function tokenStyle(kind: TokenKind): { color: string; italic?: boolean } {
   switch (kind) {
     case "keyword":
@@ -109,7 +86,6 @@ export function tokenStyle(kind: TokenKind): { color: string; italic?: boolean }
   }
 }
 
-/** Highlighting budget. Beyond this, renderers fall back to plain text. */
 export const MAX_HIGHLIGHT_CHARS = 200_000;
 export const MAX_HIGHLIGHT_LINES = 4_000;
 
@@ -204,17 +180,11 @@ const SPECIAL_FILES: Record<string, Language> = {
   ".env": "ini",
 };
 
-/**
- * Detect a language from a file path ("src/app.tsx"), a bare file name
- * ("Cargo.toml", "Dockerfile"), or a markdown fence info string
- * ("ts", "typescript", "tsx title=app", "{.python}").
- */
 export function detectLanguage(pathOrFence: string | null | undefined): Language {
   if (!pathOrFence) return "plain";
   let input = pathOrFence.trim();
   if (!input) return "plain";
   input = input.replace(/^(```+|~~~+)\s*/, "");
-  // Fence info strings carry attributes after the language word.
   const firstWord = input.split(/\s+/)[0] ?? "";
   const fenceWord = firstWord.replace(/^\{\.?/, "").replace(/\}$/, "").toLowerCase();
   const alias = ALIASES[fenceWord];
@@ -238,17 +208,10 @@ function isLanguage(value: string): value is Language {
   return value in LANGUAGE_LABELS;
 }
 
-/** Plain tokens for one line of text, used by large file fallbacks. */
 export function plainLine(text: string): Token[] {
   return text ? [{ text, kind: "plain" }] : [];
 }
 
-/**
- * Tokenize source code into lines of tokens. `language` accepts a
- * Language, a file path, or a fence info string. Line endings are
- * normalized to "\n". A trailing newline yields a final empty line,
- * matching String.split behavior.
- */
 export function tokenize(code: string, language?: Language | string | null): Token[][] {
   const normalized = code.includes("\r") ? code.replace(/\r\n?/g, "\n") : code;
   const lang: Language =
@@ -272,8 +235,6 @@ export function tokenize(code: string, language?: Language | string | null): Tok
 function splitTokenLines(flat: Token[]): Token[][] {
   const lines: Token[][] = [[]];
   for (const token of flat) {
-    // Most tokens sit inside one line; only multi-line tokens
-    // (block comments, templates, plain whitespace runs) split.
     if (!token.text.includes("\n")) {
       if (token.text) lines[lines.length - 1]?.push(token);
       continue;
@@ -365,7 +326,6 @@ const C_TYPES = wordSet(
     "uint8_t uint16_t uint32_t uint64_t uintptr_t intptr_t FILE va_list",
 );
 
-/** Languages the generic scanner handles; the rest have dedicated scanners. */
 type ScannerLanguage = Exclude<
   Language,
   "html" | "xml" | "css" | "scss" | "json" | "yaml" | "toml" | "ini" | "markdown" | "diff" | "plain"
@@ -535,13 +495,9 @@ const JSX_PREV = new Set([
   "return", "case", "=>",
 ]);
 
-// Character classes as char-code checks. The scanner tests these per
-// character, and regex tests were the tokenizer hot spot (measured).
 function isSpace(ch: string): boolean {
   const code = ch.charCodeAt(0);
   if (code === 32 || (code >= 9 && code <= 13)) return true;
-  // The remaining JavaScript \s code points, reached only for
-  // non-ASCII input so the common path stays two comparisons.
   return code > 127 && UNICODE_SPACES.has(code);
 }
 const UNICODE_SPACES: ReadonlySet<number> = new Set([
@@ -579,7 +535,6 @@ function isUpper(ch: string): boolean {
   const code = ch.charCodeAt(0);
   return code >= 65 && code <= 90;
 }
-/** SCREAMING_SNAKE constant names: /^[A-Z][A-Z0-9_]{2,}$/ without regex. */
 function isConstantName(word: string): boolean {
   if (word.length < 3 || !isUpper(word)) return false;
   for (let i = 1; i < word.length; i++) {
@@ -591,11 +546,6 @@ function isConstantName(word: string): boolean {
   return true;
 }
 
-/**
- * Scanner for the brace and hash comment language families. One pass,
- * no backtracking beyond fixed lookahead, so cost stays linear in the
- * size of the input.
- */
 class Scanner {
   private i = 0;
   private prevSignificant = "";
@@ -647,7 +597,6 @@ class Scanner {
     }
     if (spec.hashComment && ch === "#") {
       if (spec.rust && (this.at(1) === "[" || this.at(1) === "!")) {
-        // Attribute marker, handled as punctuation below.
       } else if (!spec.shell || this.hashStartsComment()) {
         return this.scanLineComment();
       }
@@ -835,10 +784,7 @@ class Scanner {
     this.prevSignificant = "comment";
   }
 
-  /** String prefixes: python f/r/b, rust r#/b, csharp @/$, go none. */
   private scanStringPrefix(): boolean {
-    // Only prefix letters and the verbatim markers can start a
-    // prefixed string; everything else skips the slice and regexes.
     if (!"@$fFrRbBuU".includes(this.at())) return false;
     const rest = this.code.slice(this.i, this.i + 4);
     if (this.spec.python) {
@@ -928,7 +874,6 @@ class Scanner {
   }
 
   private scanTemplate() {
-    // Opening backtick through the first interpolation or the close.
     let segmentStart = this.i;
     this.i++;
     while (this.i < this.code.length) {
@@ -1069,7 +1014,6 @@ class Scanner {
     if (next === ">") return true;
     if (isAlpha(next)) {
       const rest = this.code.slice(this.i, this.i + 64);
-      // Generic parameter lists such as <T,> and <T extends X>.
       if (/^<[A-Za-z][\w.-]*\s*(?:,|extends\b)/.test(rest)) return false;
       return true;
     }
@@ -1081,7 +1025,6 @@ class Scanner {
     if (!selfClosingOrClosing) this.scanJsxChildren();
   }
 
-  /** Returns true for self closing and closing tags. */
   private scanJsxTag(): boolean {
     let closing = false;
     if (this.at(1) === "/") {
@@ -1203,7 +1146,6 @@ class Scanner {
   }
 }
 
-/** HTML and XML: tags, attributes, comments, embedded script and style. */
 function scanMarkup(code: string, out: Token[]) {
   let i = 0;
   const push = (text: string, kind: TokenKind) => pushToken(out, text, kind);
@@ -1310,7 +1252,6 @@ function scanMarkup(code: string, out: Token[]) {
   }
 }
 
-/** CSS and SCSS: selectors, properties, values, at-rules, variables. */
 class CssScanner {
   private i = 0;
   private depth = 0;
@@ -1439,7 +1380,6 @@ class CssScanner {
   }
 }
 
-/** JSON with tolerant comment support for config style files. */
 function scanJson(code: string, out: Token[]) {
   let i = 0;
   const push = (text: string, kind: TokenKind) => pushToken(out, text, kind);
@@ -1495,7 +1435,6 @@ function scanJson(code: string, out: Token[]) {
   }
 }
 
-/** Shared value scanner for YAML, TOML, and INI values. */
 function scanDataValue(text: string, out: Token[]) {
   let i = 0;
   const push = (value: string, kind: TokenKind) => pushToken(out, value, kind);
@@ -1526,8 +1465,6 @@ function scanDataValue(text: string, out: Token[]) {
       i = j;
       continue;
     }
-    // Bounded lookahead: values are short, and slicing the rest of
-    // the line for every token made long lines quadratic.
     const rest = text.slice(i, i + 64);
     if ("tfTFNn~yo".includes(ch)) {
       const literal = rest.match(/^(?:true|false|null|True|False|Null|TRUE|FALSE|NULL|~|yes|no|on|off)\b/);

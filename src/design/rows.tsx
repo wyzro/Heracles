@@ -21,11 +21,6 @@ import { colors, fonts, mono, rowSubtitle, rowTitle } from "@/design/theme";
 import { formatCount, formatRelativeTime, languageColor } from "@/lib/format";
 import { useThemeScheme } from "@/lib/theme";
 
-/**
- * Repository as a grouped list row: tinted icon square or owner avatar,
- * semibold name, quiet description, mono metadata, stars and chevron
- * on the right. Separator is owned by the group.
- */
 export const RepositoryRow = memo(function RepositoryRow({
   repo,
   showOwner = false,
@@ -119,12 +114,6 @@ export const RepositoryRow = memo(function RepositoryRow({
   );
 });
 
-/**
- * Person as a grouped list row: circular avatar, name, mono username,
- * mutual label, small glass follow pill with a 44px touch target.
- * The pill morphs between Follow and Following: background and border
- * colors interpolate, width springs through layout, the check pops in.
- */
 export const PersonRow = memo(function PersonRow({
   person,
   isMutual,
@@ -136,14 +125,7 @@ export const PersonRow = memo(function PersonRow({
   person: GitHubPerson;
   isMutual: boolean;
   isFollowing: boolean;
-  /**
-   * Stable id-based handler shared by every row. It receives the
-   * person and the current following state, so parents pass one
-   * useCallback instead of a fresh closure per row and memoization
-   * holds while scrolling.
-   */
   onToggleFollow: (person: GitHubPerson, isFollowing: boolean) => void;
-  /** True only for the row whose follow action is in flight. */
   followBusy: boolean;
   showFollow?: boolean;
 }) {

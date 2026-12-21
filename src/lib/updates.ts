@@ -2,23 +2,6 @@ import { Platform } from "react-native";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 
-/**
- * Auto update architecture.
- *
- * Two channels of truth:
- * 1. EAS Update OTA for JavaScript and asset changes, gated by the
- *    fingerprint runtime version. Any native change produces a new
- *    fingerprint, so an OTA bundle can never land on an incompatible
- *    binary.
- * 2. GitHub Releases fallback for native changes OTA cannot cover.
- *    Public release check, no token, graceful when no release exists.
- *
- * The EAS project is not linked yet. app.json carries one clearly
- * marked placeholder, REPLACE_WITH_EAS_PROJECT_ID. Running
- * `eas init` once replaces it and activates OTA. Until then every
- * check resolves to a clear unavailable state instead of failing.
- */
-
 export type UpdateState =
   | { kind: "idle" }
   | { kind: "checking" }
@@ -39,8 +22,7 @@ export interface UpdateInfo {
 export function getUpdateInfo(): UpdateInfo {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
   return {
-    // Fallback mirrors app.json version; web export has no expoConfig.
-    appVersion: Constants.expoConfig?.version || "0.8.0",
+    appVersion: Constants.expoConfig?.version || "0.8.3",
     runtimeVersion: Updates.runtimeVersion?.trim() ?? "",
     channel: Updates.channel?.trim() ?? "",
     updateId: Updates.updateId ?? null,
@@ -108,7 +90,6 @@ function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-/** Newer native release on GitHub, or null. Never throws. */
 export async function checkNativeRelease(): Promise<NativeRelease | null> {
   try {
     const response = await fetch(

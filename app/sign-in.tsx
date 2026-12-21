@@ -13,6 +13,12 @@ import { AmbientBackground, Mark } from "@/design/identity";
 import { DisclosureChevron, Expandable, Rise, haptic } from "@/design/motion";
 import { body, colors, fonts, fragment, largeTitle, mono } from "@/design/theme";
 import { describeError } from "@/github/errors";
+import { GitHubClient } from "@/github/client";
+import {
+  checkCapabilities, detectTokenKind, type CapabilityReport,
+} from "@/github/capabilities";
+import { CapabilityReportView } from "@/design/token-check";
+import { cacheReport } from "@/lib/capability-cache";
 import { AccountMismatchError, useSession } from "@/lib/session";
 import { useThemeScheme } from "@/lib/theme";
 
@@ -20,11 +26,6 @@ const FINE_GRAINED_URL = "https://github.com/settings/personal-access-tokens/new
 const CLASSIC_URL =
   "https://github.com/settings/tokens/new?scopes=notifications&description=Heracles%20notifications";
 
-/**
- * The exact permissions to tick on GitHub, in plain words. Repository
- * permissions first, then the two account permissions at the bottom of
- * the GitHub form. Keep this list and the copyable text in sync.
- */
 const PERMISSIONS: { name: string; level: string; why: string }[] = [
   { name: "Metadata", level: "Read", why: "Basic repository info. GitHub requires this one." },
   { name: "Contents", level: "Read", why: "Files, README, and commits." },
@@ -214,6 +215,8 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [report, setReport] = useState<CapabilityReport | null>(null);
 
   const canSubmit = primaryToken.trim().length >= 10 && !busy && !signedIn;
 
@@ -239,6 +242,31 @@ export default function SignIn() {
       haptic();
     } catch {
       setError("Copy failed. The checklist above is everything you need to tick.");
+    }
+  }
+
+  async function handleCheck() {
+    if (checking || primaryToken.trim().length < 10) return;
+    setChecking(true);
+    setError(null);
+    try {
+      const next = await checkCapabilities({
+        primary: new GitHubClient(primaryToken.trim()),
+        primaryKind: detectTokenKind(primaryToken),
+        notifications: notificationsToken.trim()
+          ? new GitHubClient(notificationsToken.trim())
+          : null,
+        notificationsKind: notificationsToken.trim()
+          ? detectTokenKind(notificationsToken)
+          : null,
+      });
+      setReport(next);
+      await cacheReport(next);
+      haptic();
+    } catch {
+      setError("The check could not finish. Check the connection and try again.");
+    } finally {
+      setChecking(false);
     }
   }
 
@@ -354,6 +382,7 @@ export default function SignIn() {
             onChangeText={(value) => {
               setPrimaryToken(value);
               setError(null);
+              setReport(null);
             }}
             placeholder="Paste the key: github_pat_..."
             hint={primaryHint}
@@ -386,11 +415,35 @@ export default function SignIn() {
             onChangeText={(value) => {
               setNotificationsToken(value);
               setError(null);
+              setReport(null);
             }}
             placeholder="Paste the key: ghp_... (optional)"
             hint={notificationsHint}
           />
         </Group>
+
+        <StepHeader
+          step={3}
+          title="Check the key"
+          purpose="Before you finish, see exactly which features this key unlocks and what to fix if a permission was left unticked."
+        />
+        {report ? (
+          <CapabilityReportView
+            report={report}
+            checking={checking}
+            onRecheck={() => void handleCheck()}
+            compact
+          />
+        ) : (
+          <Rise index={3} style={{ paddingHorizontal: 16, marginTop: 14 }}>
+            <PrimaryButton
+              label={checking ? "Checking" : "Check what this key can do"}
+              onPress={() => void handleCheck()}
+              disabled={primaryToken.trim().length < 10 || checking}
+              loading={checking}
+            />
+          </Rise>
+        )}
 
         {signedIn ? (
           <Rise index={3} style={{ paddingHorizontal: 16, marginTop: 26 }}>
