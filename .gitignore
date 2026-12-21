@@ -1,0 +1,67 @@
+# Internal work. Never publish scratch, notes, or research drafts.
+.scratch/
+scratch/
+.internal/
+internal/
+.local/
+notes/
+*.scratch.*
+*.local.*
+TODO.local.*
+research-design.md
+
+# Secrets and credentials. No exceptions.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.mobileprovision
+*.provisionprofile
+credentials.json
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+*-service-account*.json
+eas-credentials/
+.secrets/
+
+# Dependencies
+node_modules/
+
+# Expo and build output
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+coverage/
+*.tsbuildinfo
+
+# Native build output
+android/app/build/
+android/build/
+ios/build/
+ios/Pods/
+*.apk
+*.aab
+*.ipa
+
+# Tooling and editor state
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Local visual work. Never publish screenshots or mockups.
+screenshots/
+mockups/
+*.screenshot.png
+
+# README showcase images are published on purpose.
+!docs/screenshots/
+!docs/screenshots/*.jpg
