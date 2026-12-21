@@ -59,7 +59,7 @@ export function DialogButton({
 }: {
   label: string;
   onPress: () => void;
-  tone?: "primary" | "danger";
+  tone?: "primary" | "danger" | "secondary";
   busy?: boolean;
   disabled?: boolean;
 }) {
@@ -72,16 +72,16 @@ export function DialogButton({
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 44, borderRadius: 12,
+        flex: 1, minHeight: 44, borderRadius: 12,
         alignItems: "center", justifyContent: "center",
-        backgroundColor: tone === "danger" ? colors.danger : colors.accent,
+        backgroundColor: tone === "danger" ? colors.danger : tone === "secondary" ? colors.wash : colors.accent,
         opacity: inactive ? 0.55 : pressed ? 0.82 : 1,
       })}
     >
       {busy ? (
-        <ActivityIndicator size="small" color={tone === "danger" ? colors.onDanger : colors.onAccent} />
+        <ActivityIndicator size="small" color={tone === "danger" ? colors.onDanger : tone === "secondary" ? colors.text : colors.onAccent} />
       ) : (
-        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: tone === "danger" ? colors.onDanger : colors.onAccent }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: tone === "danger" ? colors.onDanger : tone === "secondary" ? colors.text : colors.onAccent }}>
           {label}
         </Text>
       )}

@@ -352,7 +352,13 @@ function AccountSection() {
             {isPreview ? " Sample data will be cleared." : " Your keys will be removed from this device."}
           </Text>
         </View>
-        <View style={{ marginTop: 18 }}>
+        <View style={{ marginTop: 18, flexDirection: "row", gap: 10 }}>
+          <DialogButton
+            label="Cancel"
+            tone="secondary"
+            disabled={signingOut}
+            onPress={() => setConfirmingSignOut(false)}
+          />
           <DialogButton
             label={isPreview ? "Exit preview" : "Sign out"}
             tone="danger"
