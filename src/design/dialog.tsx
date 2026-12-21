@@ -20,14 +20,14 @@ export function Dialog({
         onPress={onClose}
         style={{
           flex: 1, justifyContent: "center", alignItems: "center",
-          paddingHorizontal: 24, backgroundColor: colors.scrim,
+          paddingHorizontal: 28, backgroundColor: colors.scrim,
         }}
       >
         <Pressable
           onPress={() => undefined}
           style={{
-            width: "100%", maxWidth: 340, borderRadius: 20,
-            padding: 20, backgroundColor: colors.panel,
+            width: "100%", maxWidth: 360, borderRadius: 24,
+            padding: 24, backgroundColor: colors.panel,
             borderWidth: 1, borderColor: colors.line,
           }}
         >
@@ -72,7 +72,7 @@ export function DialogButton({
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => ({
-        flex: 1, minHeight: 44, borderRadius: 12,
+        flex: 1, minHeight: 48, borderRadius: 14,
         alignItems: "center", justifyContent: "center",
         backgroundColor: tone === "danger" ? colors.danger : tone === "secondary" ? colors.wash : colors.accent,
         opacity: inactive ? 0.55 : pressed ? 0.82 : 1,

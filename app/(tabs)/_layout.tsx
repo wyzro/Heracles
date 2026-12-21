@@ -64,13 +64,22 @@ function TabSlot({
       onPressIn={() => { if (!reduced) press.value = withSpring(0.9, springs.snappy); }}
       onPressOut={() => { if (!reduced) press.value = withSpring(1, springs.snappy); }}
       style={{
-        flex: 1, minHeight: 54, paddingTop: 8, paddingBottom: 8,
+        flex: 1, minHeight: 56, paddingTop: 6, paddingBottom: 6,
         alignItems: "center", justifyContent: "center",
       }}
     >
-      <Animated.View style={iconStyle}>
+      <Animated.View
+        style={[
+          iconStyle,
+          {
+            width: 58, height: 34, borderRadius: 17,
+            alignItems: "center", justifyContent: "center",
+            backgroundColor: active ? colors.wash : "transparent",
+          },
+        ]}
+      >
         <Icon
-          size={25}
+          size={24}
           color={color}
           weight={active ? "fill" : "regular"}
         />
@@ -78,7 +87,7 @@ function TabSlot({
           <View
             pointerEvents="none"
             style={{
-              position: "absolute", top: -5, right: -11,
+              position: "absolute", top: -4, right: 4,
               minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9,
               alignItems: "center", justifyContent: "center",
               backgroundColor: colors.text,
