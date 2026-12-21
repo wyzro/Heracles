@@ -73,7 +73,7 @@ export const RepositoryRow = memo(function RepositoryRow({
         )}
         <View style={{ flex: 1, marginLeft: 12, paddingRight: 8 }}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={[rowTitle, { flexShrink: 1 }]} numberOfLines={1}>
+            <Text style={[rowTitle, { color: colors.text }, { flexShrink: 1 }]} numberOfLines={1}>
               {showOwner ? repo.fullName : repo.name}
             </Text>
             {repo.isPrivate ? (
@@ -83,7 +83,7 @@ export const RepositoryRow = memo(function RepositoryRow({
             ) : null}
           </View>
           {repo.description ? (
-            <Text style={[rowSubtitle, { marginTop: 3 }]} numberOfLines={2}>{repo.description}</Text>
+            <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 3 }]} numberOfLines={2}>{repo.description}</Text>
           ) : null}
           <View style={{ marginTop: 7, flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
             {repo.language ? (
@@ -177,7 +177,7 @@ export const PersonRow = memo(function PersonRow({
         <Animated.View style={[{ flexDirection: "row", alignItems: "center" }, profileStyle]}>
           <Avatar uri={person.avatarUrl} login={person.login} size={44} />
           <View style={{ marginLeft: 12, flex: 1, paddingRight: 8 }}>
-            <Text style={rowTitle} numberOfLines={1}>{person.login}</Text>
+            <Text style={[rowTitle, { color: colors.text }, { color: colors.text }]} numberOfLines={1}>{person.login}</Text>
             <View style={{ marginTop: 2, flexDirection: "row", alignItems: "center" }}>
               <Text style={{ ...mono, fontSize: 12, color: colors.muted }} numberOfLines={1}>@{person.login}</Text>
               {isMutual ? (

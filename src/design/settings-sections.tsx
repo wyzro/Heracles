@@ -391,7 +391,7 @@ function AppearanceSection() {
           : `Pinned to ${scheme} on this device.`}
       />
       <View style={{ marginTop: 24 }}>
-        <Text style={[groupHeader, { marginHorizontal: 20, marginBottom: 9 }]}>Accent color</Text>
+        <Text style={[groupHeader, { color: colors.muted }, { marginHorizontal: 20, marginBottom: 9 }]}>Accent color</Text>
         <View style={{ marginHorizontal: 16, borderRadius: 20, padding: 16, backgroundColor: colors.panel }}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
             {ACCENT_CHOICES.map((choice) => {

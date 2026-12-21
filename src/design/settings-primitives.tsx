@@ -50,7 +50,7 @@ export function OptionGroup<T extends string>({
 }) {
   return (
     <View style={{ marginTop: 24 }}>
-      <Text style={[groupHeader, { marginHorizontal: 20, marginBottom: 9 }]}>{header}</Text>
+      <Text style={[groupHeader, { color: colors.muted }, { marginHorizontal: 20, marginBottom: 9 }]}>{header}</Text>
       <SegmentedControl options={options} value={value} onChange={onChange} />
       {footer ? (
         <Text style={{ marginHorizontal: 20, marginTop: 9, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.muted }}>

@@ -341,7 +341,7 @@ export function Group({
   const scheme = useThemeScheme();
   return (
     <Rise index={index} style={{ marginHorizontal: 16, marginTop: 24, ...style }}>
-      {header ? <Text style={[groupHeader, { marginLeft: 4, marginBottom: 9 }]}>{header}</Text> : null}
+      {header ? <Text style={[groupHeader, { color: colors.muted }, { marginLeft: 4, marginBottom: 9 }]}>{header}</Text> : null}
       <View
         style={{
           backgroundColor: colors.panel,
@@ -422,8 +422,8 @@ export const ListRow = memo(function ListRow({
     <View style={{ minHeight: 50, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 8 }}>
       {icon ? <View style={{ marginRight: 12, flexShrink: 0, alignItems: "center", justifyContent: "center" }}>{icon}</View> : null}
       <View style={{ flex: 1, minWidth: 0, paddingRight: 12 }}>
-        <Text style={[rowTitle, destructive ? { color: colors.danger } : null]} numberOfLines={1}>{title}</Text>
-        {subtitle ? <Text style={[rowSubtitle, { marginTop: 2 }]} numberOfLines={2}>{subtitle}</Text> : null}
+        <Text style={[rowTitle, { color: colors.text }, destructive ? { color: colors.danger } : null]} numberOfLines={1}>{title}</Text>
+        {subtitle ? <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2 }]} numberOfLines={2}>{subtitle}</Text> : null}
       </View>
       {value ? (
         <Text

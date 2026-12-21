@@ -318,8 +318,8 @@ export default function RepositoryDetailScreen() {
               <Archive size={16} color={colors.danger} />
             </IconSquare>
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={rowTitle}>Archived</Text>
-              <Text style={[rowSubtitle, { marginTop: 2 }]}>
+              <Text style={[rowTitle, { color: colors.text }, { color: colors.text }]}>Archived</Text>
+              <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2 }]}>
                 Read only.
               </Text>
             </View>
@@ -470,7 +470,7 @@ export default function RepositoryDetailScreen() {
               <IconSquare tint={colors.dangerSoft} size={34}>
                 <BookOpen size={16} color={colors.danger} />
               </IconSquare>
-              <Text style={[rowTitle, { marginLeft: 12, flex: 1 }]}>README could not load</Text>
+              <Text style={[rowTitle, { color: colors.text }, { marginLeft: 12, flex: 1 }]}>README could not load</Text>
             </View>
             <Pressable
               accessibilityRole="button"
@@ -505,7 +505,7 @@ export default function RepositoryDetailScreen() {
       <Group index={5} header="Languages">
         <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14 }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <Text style={rowTitle}>Breakdown</Text>
+            <Text style={[rowTitle, { color: colors.text }, { color: colors.text }]}>Breakdown</Text>
             {languageSlices.length > 0 ? (
               <MonoText size={12}>{languageSlices.length}</MonoText>
             ) : null}

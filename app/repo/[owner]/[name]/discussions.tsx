@@ -55,8 +55,8 @@ const DiscussionRow = memo(function DiscussionRow({
             ? <CircleCheck size={20} color={colors.text} />
             : <MessagesSquare size={20} color={colors.secondary} />}
           <View style={{ flex: 1, marginLeft: 12, paddingRight: 10 }}>
-            <Text style={rowTitle} numberOfLines={2}>{discussion.title}</Text>
-            <Text style={[rowSubtitle, { marginTop: 3 }]} numberOfLines={1}>{meta}</Text>
+            <Text style={[rowTitle, { color: colors.text }, { color: colors.text }]} numberOfLines={2}>{discussion.title}</Text>
+            <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 3 }]} numberOfLines={1}>{meta}</Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0 }}>
             <MessageCircle size={16} color={colors.muted} />

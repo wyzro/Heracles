@@ -286,6 +286,7 @@ export function VirtualList<T>({
           <Text
             style={[
               groupHeaderStyle,
+              { color: colors.muted },
               { marginHorizontal: 20, marginTop: groupMarginTop, marginBottom: 8 },
             ]}
           >

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import {
@@ -59,6 +60,45 @@ describe("palettes", () => {
       }
     }
   });
+
+  test("every text token clears WCAG AA on every surface in both modes", () => {
+    const textTokens = [
+      "text", "secondary", "muted", "faint", "accentText", "bronze",
+      "danger", "success", "open", "merged", "closed", "draft",
+      "pending", "info", "added", "removed", "star",
+      "codeString", "codeNumber", "codeType", "codeProperty",
+    ];
+    for (const palette of [lightPalette, darkPalette]) {
+      for (const ground of [palette.bg, palette.panel, palette.card, palette.raised]) {
+        for (const key of textTokens) {
+          assert.ok(
+            contrast(palette[key], ground) >= 4.5,
+            `${key} ${palette[key]} on ${ground}: ${contrast(palette[key], ground).toFixed(2)}`,
+          );
+        }
+      }
+      assert.ok(contrast(palette.onDanger, palette.danger) >= 4.5, "onDanger on danger");
+    }
+  });
+
+  test("shared text styles always carry a live color override", () => {
+    const shared = ["largeTitle", "fragment", "rowTitle", "rowSubtitle", "groupHeader", "groupHeaderStyle"];
+    const files = ["src", "app"].flatMap((root) =>
+      readdirSync(root, { recursive: true })
+        .filter((name) => String(name).endsWith(".tsx"))
+        .map((name) => `${root}/${name}`),
+    );
+    for (const file of files) {
+      const source = readFileSync(file, "utf8").replace(/\s+/g, " ");
+      for (const name of shared) {
+        assert.ok(!source.includes(`style={${name}}`), `${file} uses bare ${name}`);
+        assert.ok(
+          !new RegExp(`\\[${name},\\s*\\{`).test(source.split(`[${name}, { color:`).join("")),
+          `${file} uses ${name} without a live color`,
+        );
+      }
+    }
+  });
 });
 
 describe("accent choices", () => {
@@ -80,6 +120,17 @@ describe("accent choices", () => {
           contrast(variant.accentText, panel) >= 4.5,
           `${choice.id} ${scheme} accentText on panel`,
         );
+        assert.ok(
+          contrast(variant.onAccent, variant.accentPressed) >= 4.5,
+          `${choice.id} ${scheme} onAccent on pressed`,
+        );
+        const palette = scheme === "light" ? lightPalette : darkPalette;
+        for (const surface of [palette.bg, palette.panel, palette.card, palette.raised]) {
+          assert.ok(
+            contrast(variant.accentText, surface) >= 4.5,
+            `${choice.id} ${scheme} accentText on ${surface}`,
+          );
+        }
       }
     }
   });

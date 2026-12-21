@@ -61,8 +61,8 @@ const JobRow = memo(function JobRow({ job, index }: { job: WorkflowJob; index: n
         }}>
           <StatusIcon status={job.status} conclusion={job.conclusion} />
           <View style={{ flex: 1, marginLeft: 12, paddingRight: 10 }}>
-            <Text style={rowTitle} numberOfLines={1}>{job.name}</Text>
-            <Text style={[rowSubtitle, { marginTop: 2 }]} numberOfLines={1}>{subtitle}</Text>
+            <Text style={[rowTitle, { color: colors.text }, { color: colors.text }]} numberOfLines={1}>{job.name}</Text>
+            <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2 }]} numberOfLines={1}>{subtitle}</Text>
           </View>
           <DisclosureChevron expanded={expanded}>
             <ChevronRight size={17} color={colors.faint} />
@@ -215,10 +215,10 @@ export default function WorkflowRunScreen() {
             }}>
               <StatusIcon status={run.status} conclusion={run.conclusion} />
               <View style={{ flex: 1, marginLeft: 12, paddingRight: 10 }}>
-                <Text style={rowTitle} numberOfLines={1}>
+                <Text style={[rowTitle, { color: colors.text }, { color: colors.text }]} numberOfLines={1}>
                   {run.name} #{run.runNumber}
                 </Text>
-                <Text style={[rowSubtitle, { marginTop: 2 }]} numberOfLines={1}>
+                <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2 }]} numberOfLines={1}>
                   {statusLabel(run.status, run.conclusion)} · {run.event.replace(/_/g, " ")}
                 </Text>
               </View>

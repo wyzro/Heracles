@@ -32,7 +32,7 @@ export function SectionHeader({
         flexDirection: "row", alignItems: "center", justifyContent: "space-between",
       }}
     >
-      <Text style={groupHeader}>{title}</Text>
+      <Text style={[groupHeader, { color: colors.muted }, { color: colors.muted }]}>{title}</Text>
       {actionLabel && onAction ? (
         <Pressable
           accessibilityRole="button"

@@ -52,7 +52,7 @@ function IdentityRow({
     >
       <Avatar uri={identity.avatarUrl ?? ""} login={identity.login ?? identity.name} size={40} />
       <View style={{ flex: 1, marginLeft: 12, paddingRight: 8 }}>
-        <Text style={[rowTitle, { fontSize: 15.5 }]} numberOfLines={1}>
+        <Text style={[rowTitle, { color: colors.text }, { fontSize: 15.5 }]} numberOfLines={1}>
           {identity.name}
           {identity.login ? (
             <Text style={{ ...mono, fontSize: 12.5, color: colors.muted }}>
@@ -60,7 +60,7 @@ function IdentityRow({
             </Text>
           ) : null}
         </Text>
-        <Text style={[rowSubtitle, { marginTop: 2, fontSize: 12.5 }]} numberOfLines={1}>
+        <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2, fontSize: 12.5 }]} numberOfLines={1}>
           {label} · {formatRelativeTime(identity.date)} · {formatDate(identity.date)}
         </Text>
       </View>
@@ -257,7 +257,7 @@ function CommitSkeleton() {
         </Group>
 
         <Rise index={4} style={{ marginHorizontal: 16, marginTop: 26 }}>
-          <Text style={[groupHeader, { marginLeft: 4 }]}>Changed files</Text>
+          <Text style={[groupHeader, { color: colors.muted }, { marginLeft: 4 }]}>Changed files</Text>
         </Rise>
         <Rise index={5} style={{ marginHorizontal: 16, marginTop: 14 }}>
           <SkeletonDiffCard lines={["88%", "64%", "76%", "52%"]} />
@@ -283,8 +283,8 @@ function NoFileChanges() {
           <GitCommitHorizontal size={18} color={colors.muted} />
         </IconSquare>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={[rowTitle, { fontSize: 15.5 }]}>No file changes</Text>
-          <Text style={[rowSubtitle, { marginTop: 2, fontSize: 12.5, lineHeight: 17 }]}>
+          <Text style={[rowTitle, { color: colors.text }, { fontSize: 15.5 }]}>No file changes</Text>
+          <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2, fontSize: 12.5, lineHeight: 17 }]}>
             This commit does not change any files.
           </Text>
         </View>
@@ -478,7 +478,7 @@ export default function CommitScreen() {
           ) : null}
 
           <Rise index={4} style={{ marginHorizontal: 16, marginTop: 26 }}>
-            <Text style={[groupHeader, { marginLeft: 4 }]}>
+            <Text style={[groupHeader, { color: colors.muted }, { marginLeft: 4 }]}>
               Changed files · {commit.files.length}
             </Text>
             {commit.filesTruncated ? (

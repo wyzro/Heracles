@@ -192,7 +192,7 @@ export default function InsightsScreen() {
               minHeight: 56, flexDirection: "row", alignItems: "center",
               paddingHorizontal: 16, paddingVertical: 10,
             }}>
-              <Text style={[rowTitle, { flex: 1 }]}>Health</Text>
+              <Text style={[rowTitle, { color: colors.text }, { flex: 1 }]}>Health</Text>
               <Text style={{ ...mono, fontSize: 16, color: colors.text }}>
                 {community.healthPercentage}%
               </Text>
@@ -269,7 +269,7 @@ export default function InsightsScreen() {
                           {path.path}
                         </Text>
                         {path.title ? (
-                          <Text style={[rowSubtitle, { marginTop: 2, fontSize: 12.5 }]} numberOfLines={1}>
+                          <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2, fontSize: 12.5 }]} numberOfLines={1}>
                             {path.title}
                           </Text>
                         ) : null}
@@ -299,7 +299,7 @@ export default function InsightsScreen() {
                       minHeight: 48, flexDirection: "row", alignItems: "center",
                       paddingHorizontal: 16, paddingVertical: 8,
                     }}>
-                      <Text style={[rowTitle, { flex: 1, fontSize: 15 }]} numberOfLines={1}>
+                      <Text style={[rowTitle, { color: colors.text }, { flex: 1, fontSize: 15 }]} numberOfLines={1}>
                         {referrer.referrer}
                       </Text>
                       <Text style={{ ...mono, fontSize: 12.5, color: colors.muted }}>
@@ -331,14 +331,14 @@ export default function InsightsScreen() {
                 <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <Milestone size={20} color={colors.secondary} />
-                    <Text style={[rowTitle, { flex: 1, marginLeft: 12 }]} numberOfLines={1}>
+                    <Text style={[rowTitle, { color: colors.text }, { flex: 1, marginLeft: 12 }]} numberOfLines={1}>
                       {milestone.title}
                     </Text>
                     <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.secondary }}>
                       {milestone.state}
                     </Text>
                   </View>
-                  <Text style={[rowSubtitle, { marginTop: 6, marginLeft: 32 }]} numberOfLines={1}>
+                  <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 6, marginLeft: 32 }]} numberOfLines={1}>
                     {milestone.openIssues} open · {milestone.closedIssues} closed
                     {milestone.dueOn ? ` · due ${formatDate(milestone.dueOn)}` : ""}
                   </Text>

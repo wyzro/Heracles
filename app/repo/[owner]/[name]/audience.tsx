@@ -41,8 +41,8 @@ const AudiencePersonRow = memo(function AudiencePersonRow({
       }}>
         <Avatar uri={person.avatarUrl} login={person.login} size={44} />
         <View style={{ flex: 1, marginLeft: 12, paddingRight: 10 }}>
-          <Text style={rowTitle} numberOfLines={1}>{person.login}</Text>
-          <Text style={[rowSubtitle, { marginTop: 2 }]} numberOfLines={1}>
+          <Text style={[rowTitle, { color: colors.text }, { color: colors.text }]} numberOfLines={1}>{person.login}</Text>
+          <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2 }]} numberOfLines={1}>
             <Text style={{ ...mono, fontSize: 12, color: colors.muted }}>@{person.login}</Text>
           </Text>
         </View>

@@ -384,10 +384,10 @@ export default function FileScreen() {
                         size={38}
                       />
                       <View style={{ flex: 1, marginLeft: 12, paddingRight: 10 }}>
-                        <Text style={[rowTitle, { fontSize: 15 }]} numberOfLines={2}>
+                        <Text style={[rowTitle, { color: colors.text }, { fontSize: 15 }]} numberOfLines={2}>
                           {firstLine}
                         </Text>
-                        <Text style={[rowSubtitle, { marginTop: 3, fontSize: 12.5 }]} numberOfLines={1}>
+                        <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 3, fontSize: 12.5 }]} numberOfLines={1}>
                           {commit.authorLogin ? `@${commit.authorLogin}` : commit.authorName}
                           {" · "}
                           {formatRelativeTime(commit.date)}
@@ -421,7 +421,7 @@ export default function FileScreen() {
               <IconSquare tint={colors.wash} size={34}>
                 <History size={16} color={colors.secondary} />
               </IconSquare>
-              <Text style={[rowTitle, { flex: 1, marginLeft: 12 }]}>Full history</Text>
+              <Text style={[rowTitle, { color: colors.text }, { flex: 1, marginLeft: 12 }]}>Full history</Text>
               <ChevronRight size={17} color={colors.faint} />
             </Pressable>
           </>
