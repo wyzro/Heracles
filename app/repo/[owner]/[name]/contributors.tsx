@@ -43,7 +43,7 @@ const ContributorRow = memo(function ContributorRow({
         <Text
           style={{
             ...mono, width: 30, fontSize: 12.5,
-            color: index === 0 ? colors.accentText : colors.faint,
+            color: index === 0 ? colors.secondary : colors.faint,
           }}
         >
           {String(index + 1).padStart(2, "0")}

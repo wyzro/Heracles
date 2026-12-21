@@ -203,10 +203,10 @@ export function CodeView({ code, fileName }: { code: string; fileName: string })
               alignItems: "center",
               justifyContent: "center",
               borderRadius: 10,
-              backgroundColor: wrap ? colors.accentSoft : "transparent",
+              backgroundColor: wrap ? colors.wash : "transparent",
             }}
           >
-            <WrapText size={16} color={wrap ? colors.accentText : colors.muted} />
+            <WrapText size={16} color={wrap ? colors.secondary : colors.muted} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -226,7 +226,7 @@ export function CodeView({ code, fileName }: { code: string; fileName: string })
                 key="copied"
                 entering={reduced ? undefined : FadeIn.duration(180)}
               >
-                <Check size={16} color={colors.accentText} />
+                <Check size={16} color={colors.secondary} />
               </Animated.View>
             ) : (
               <Copy size={15} color={colors.muted} />
@@ -293,7 +293,7 @@ export function CodeView({ code, fileName }: { code: string; fileName: string })
                 backgroundColor: "transparent",
               }}
             >
-              <Text style={{ ...mono, fontSize: 12, color: colors.accentText }}>Show more</Text>
+              <Text style={{ ...mono, fontSize: 12, color: colors.secondary }}>Show more</Text>
             </Pressable>
           ) : null}
         </View>

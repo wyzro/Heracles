@@ -513,7 +513,7 @@ export function DiffFileView({
                         backgroundColor: "transparent",
                       }}
                     >
-                      <Text style={{ ...mono, fontSize: 12, color: colors.accentText }}>
+                      <Text style={{ ...mono, fontSize: 12, color: colors.secondary }}>
                         Show more
                       </Text>
                     </Pressable>

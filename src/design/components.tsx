@@ -961,7 +961,7 @@ export function ErrorState({
                 alignItems: "center", justifyContent: "center", opacity: pressed ? 0.55 : 1,
               })}
             >
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.accentText }}>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.secondary }}>
                 {externalLabel}
               </Text>
             </Pressable>
@@ -1003,11 +1003,11 @@ export function Banner({
           flexDirection: "row", alignItems: "flex-start",
           paddingLeft: 14, paddingRight: 6, paddingVertical: 12,
           borderRadius: 20,
-          backgroundColor: tone === "success" ? colors.accentSoft : colors.dangerSoft,
+          backgroundColor: tone === "success" ? colors.successSoft : colors.dangerSoft,
         }}
       >
         {tone === "success"
-          ? <CheckCircle2 size={18} color={colors.accentText} style={{ marginTop: 1 }} />
+          ? <CheckCircle2 size={18} color={colors.success} style={{ marginTop: 1 }} />
           : <TriangleAlert size={18} color={colors.danger} style={{ marginTop: 1 }} />}
         <Text style={{ marginLeft: 10, flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 21, color: colors.text }}>
           {message}

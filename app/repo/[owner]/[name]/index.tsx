@@ -228,7 +228,7 @@ export default function RepositoryDetailScreen() {
                 opacity: pressed ? 0.55 : 1,
               })}
             >
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.accentText }}>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.secondary }}>
                 {descriptionExpanded ? "Show less" : "Read more"}
               </Text>
             </Pressable>
@@ -367,8 +367,8 @@ export default function RepositoryDetailScreen() {
         <Separator inset={58} />
         <ListRow
           icon={(
-            <IconSquare tint={colors.accentSoft}>
-              <GitBranch size={15} color={colors.accentText} />
+            <IconSquare tint={colors.wash}>
+              <GitBranch size={15} color={colors.secondary} />
             </IconSquare>
           )}
           title={repo.defaultBranch}
@@ -529,7 +529,7 @@ export default function RepositoryDetailScreen() {
                   opacity: pressed ? 0.55 : 1,
                 })}
               >
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14.5, color: colors.accentText }}>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14.5, color: colors.secondary }}>
                   Retry
                 </Text>
               </Pressable>

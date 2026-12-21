@@ -188,8 +188,8 @@ const CommitRow = memo(function CommitRow({
                 accessibilityLabel="Verified commit"
                 style={{ marginLeft: 8, flexDirection: "row", alignItems: "center", gap: 3 }}
               >
-                <BadgeCheck size={13} color={colors.accentText} />
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.accentText }}>
+                <BadgeCheck size={13} color={colors.secondary} />
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.secondary }}>
                   Verified
                 </Text>
               </View>
@@ -197,7 +197,7 @@ const CommitRow = memo(function CommitRow({
           </View>
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          <Text style={{ ...mono, fontSize: 11.5, color: colors.accentText }}>
+          <Text style={{ ...mono, fontSize: 11.5, color: colors.secondary }}>
             {commit.sha.slice(0, 7)}
           </Text>
           <ChevronRight size={15} color={colors.faint} style={{ marginTop: 8, marginRight: 2 }} />

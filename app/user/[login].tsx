@@ -135,7 +135,7 @@ export default function UserDetail() {
                 {user.name ?? user.login}
               </Text>
               <Text
-                style={{ ...mono, marginTop: 4, fontSize: 14.5, color: colors.accentText }}
+                style={{ ...mono, marginTop: 4, fontSize: 14.5, color: colors.secondary }}
                 numberOfLines={1}
               >
                 @{user.login}

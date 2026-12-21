@@ -73,7 +73,7 @@ function SheetRow({
         backgroundColor: pressed ? colors.wash : "transparent",
       })}
     >
-      <Icon size={21} color={colors.accentText} strokeWidth={2} />
+      <Icon size={21} color={colors.secondary} strokeWidth={2} />
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.text }}>{title}</Text>
     </Pressable>
   );

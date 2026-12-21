@@ -51,7 +51,7 @@ function TabSlot({
     ],
   }));
   const { Icon } = tab;
-  const color = active ? colors.accentText : colors.muted;
+  const color = active ? colors.text : colors.muted;
   return (
     <Pressable
       accessibilityRole="tab"
@@ -61,27 +61,15 @@ function TabSlot({
       onPressIn={() => { if (!reduced) press.value = withSpring(0.9, springs.snappy); }}
       onPressOut={() => { if (!reduced) press.value = withSpring(1, springs.snappy); }}
       style={{
-        flex: 1, minHeight: 52, paddingTop: 7, paddingBottom: 5,
-        alignItems: "center", justifyContent: "center", gap: 3,
+        flex: 1, minHeight: 54, paddingTop: 8, paddingBottom: 6,
+        alignItems: "center", justifyContent: "center", gap: 5,
       }}
     >
-      <Animated.View
-        style={[
-          iconStyle,
-          tab.name === "create"
-            ? {
-                width: 40, height: 40, borderRadius: 20,
-                alignItems: "center", justifyContent: "center",
-                backgroundColor: colors.accent,
-              }
-            : null,
-        ]}
-      >
+      <Animated.View style={iconStyle}>
         <Icon
-          size={23}
-          color={tab.name === "create" ? colors.onAccent : color}
-          strokeWidth={tab.name === "create" ? 2.4 : active ? 2.3 : 1.9}
-          fill={active ? colors.accentSoft : "transparent"}
+          size={24}
+          color={color}
+          strokeWidth={active ? 2.2 : 1.9}
         />
         {badge ? (
           <View
@@ -90,25 +78,23 @@ function TabSlot({
               position: "absolute", top: -5, right: -11,
               minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9,
               alignItems: "center", justifyContent: "center",
-              backgroundColor: colors.accent,
+              backgroundColor: colors.text,
               borderWidth: 1.5, borderColor: colors.panel,
             }}
           >
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 9.5, lineHeight: 11, color: colors.onAccent }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 9.5, lineHeight: 11, color: colors.bg }}>
               {badge > 99 ? "99+" : badge}
             </Text>
           </View>
         ) : null}
       </Animated.View>
-      <Text
-        numberOfLines={1}
+      <View
+        pointerEvents="none"
         style={{
-          fontFamily: active ? fonts.bodySemi : fonts.bodyMedium,
-          fontSize: 11, lineHeight: 13, letterSpacing: 0.1, color,
+          width: 4, height: 4, borderRadius: 2,
+          backgroundColor: active ? colors.accent : "transparent",
         }}
-      >
-        {tab.label}
-      </Text>
+      />
     </Pressable>
   );
 }

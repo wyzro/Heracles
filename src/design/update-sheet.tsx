@@ -40,7 +40,7 @@ export function LaunchUpdateCheck() {
           <GlassSurface cornerRadius={28} intensity={80}>
             <View style={{ padding: 22 }}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <Sparkles size={20} color={colors.accentText} />
+                <Sparkles size={20} color={colors.secondary} />
                 <Text style={{ marginLeft: 10, flex: 1, fontFamily: fonts.bodyBold, fontSize: 22, letterSpacing: -0.4, color: colors.text }}>
                   {ready ? "Update ready" : "New version"}
                 </Text>
@@ -170,7 +170,7 @@ export function UpdateSettingsRows() {
               {state.kind === "checking" || state.kind === "downloading" ? (
                 <ButtonStatusIcon loading size={17} color={colors.text} />
               ) : state.kind === "up-to-date" ? (
-                <ButtonStatusIcon success size={17} color={colors.accentText} />
+                <ButtonStatusIcon success size={17} color={colors.secondary} />
               ) : (
                 <RefreshCw size={16} color={colors.text} />
               )}
@@ -190,7 +190,7 @@ export function UpdateSettingsRows() {
               opacity: pressed ? 0.55 : 1,
             })}
           >
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.accentText }}>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.secondary }}>
               Heracles {nativeRelease.version} available
             </Text>
           </Pressable>

@@ -169,8 +169,8 @@ export default function FileScreen() {
           <GlassSurface style={{ marginHorizontal: 16 }}>
             <View style={{ paddingHorizontal: 16, paddingTop: 15, paddingBottom: 14 }}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <IconSquare tint={colors.accentSoft} size={34}>
-                  <FileCode size={17} color={colors.accentText} />
+                <IconSquare tint={colors.wash} size={34}>
+                  <FileCode size={17} color={colors.secondary} />
                 </IconSquare>
                 <View style={{ flex: 1, marginLeft: 12, paddingRight: 8 }}>
                   <Text style={{ ...mono, fontSize: 14.5, color: colors.text }} numberOfLines={1}>
@@ -342,7 +342,7 @@ export default function FileScreen() {
                 opacity: pressed ? 0.55 : 1,
               })}
             >
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14.5, color: colors.accentText }}>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14.5, color: colors.secondary }}>
                 Retry
               </Text>
             </Pressable>
@@ -418,8 +418,8 @@ export default function FileScreen() {
                 backgroundColor: pressed ? colors.glassPressed : "transparent",
               })}
             >
-              <IconSquare tint={colors.accentSoft} size={34}>
-                <History size={16} color={colors.accentText} />
+              <IconSquare tint={colors.wash} size={34}>
+                <History size={16} color={colors.secondary} />
               </IconSquare>
               <Text style={[rowTitle, { flex: 1, marginLeft: 12 }]}>Full history</Text>
               <ChevronRight size={17} color={colors.faint} />

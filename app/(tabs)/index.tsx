@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import {
   Bell, BookMarked, ChevronRight, CircleDot, GitBranch, GitFork, GitPullRequest, Globe,
@@ -282,15 +282,6 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feed.refetch, repositories.refetch, pullRequests.refetch, issues.refetch]);
 
-  const openOnGitHub = useCallback(
-    (kind: "pulls" | "issues") => {
-      const query = encodeURIComponent(
-        `is:${kind === "pulls" ? "pr" : "issue"} is:open involves:${user.login}`,
-      );
-      void Linking.openURL(`https://github.com/${kind}?q=${query}`);
-    },
-    [user.login],
-  );
 
   const displayName = (user.name ?? user.login).split(" ")[0] ?? user.login;
 
@@ -498,11 +489,11 @@ export default function Home() {
                   position: "absolute", top: 4, right: 2,
                   minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9,
                   alignItems: "center", justifyContent: "center",
-                  backgroundColor: colors.accent,
+                  backgroundColor: colors.text,
                   borderWidth: 1.5, borderColor: colors.bg,
                 }}
               >
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 9.5, lineHeight: 11, color: colors.onAccent }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 9.5, lineHeight: 11, color: colors.bg }}>
                   {unread > 99 ? "99+" : unread}
                 </Text>
               </View>

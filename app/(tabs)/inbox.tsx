@@ -54,7 +54,7 @@ function ReasonIcon({ reason, unread }: { reason: string; unread: boolean }) {
     : reason === "mention" || reason === "team_mention" ? colors.info
     : reason === "review_requested" || reason === "approval_requested" ? colors.pending
     : reason === "assign" ? colors.open
-    : colors.accentText;
+    : colors.secondary;
   const size = 13;
   switch (reason) {
     case "mention":
@@ -80,7 +80,7 @@ function SubjectIcon({ subjectType, unread }: { subjectType: string; unread: boo
     : subjectType === "Issue" ? colors.open
     : subjectType === "PullRequest" ? colors.merged
     : subjectType === "Release" ? colors.info
-    : colors.accentText;
+    : colors.secondary;
   const size = 16;
   switch (subjectType) {
     case "Issue":
@@ -219,7 +219,7 @@ function MissingTokenState() {
         <ListRow
           icon={
             <IconSquare tint={colors.washStrong}>
-              <ShieldCheck size={16} color={colors.accentText} />
+              <ShieldCheck size={16} color={colors.secondary} />
             </IconSquare>
           }
           title="Grant only notifications"
@@ -385,7 +385,7 @@ export default function Inbox() {
                 backgroundColor: pressed ? colors.wash : "transparent",
               })}
             >
-              <CheckCheck size={20} color={colors.accentText} />
+              <CheckCheck size={20} color={colors.secondary} />
             </Pressable>
           ) : null}
         </View>

@@ -154,7 +154,7 @@ export function StatGroup({
                 value={stat.value}
                 style={{
                   fontSize: 21,
-                  color: stat.accent ? colors.accentText : colors.text,
+                  color: stat.accent ? colors.secondary : colors.text,
                 }}
               />
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ marginTop: 4, paddingBottom: 2, fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16, color: colors.muted }}>
