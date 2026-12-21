@@ -60,7 +60,7 @@ const IssueRow = memo(function IssueRow({
         </View>
 
         <View style={{ flex: 1, marginLeft: 12, paddingRight: 8 }}>
-          <Text style={rowTitle} numberOfLines={2}>{issue.title}</Text>
+          <Text style={[rowTitle, { color: colors.text }, { color: colors.text }]} numberOfLines={2}>{issue.title}</Text>
 
           {visibleLabels.length > 0 ? (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 }}>

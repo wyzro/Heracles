@@ -149,7 +149,7 @@ const NotificationRow = memo(function NotificationRow({
         </IconSquare>
         <View style={{ flex: 1, marginLeft: 12, paddingRight: 8 }}>
           <Text
-            style={[rowTitle, item.unread ? null : { color: colors.secondary }]}
+            style={[rowTitle, { color: colors.text }, item.unread ? null : { color: colors.secondary }]}
             numberOfLines={2}
           >
             {item.title}

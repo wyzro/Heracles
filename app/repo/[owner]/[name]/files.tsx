@@ -142,7 +142,7 @@ const FileRow = memo(function FileRow({
           >
             {entry.name}
           </Text>
-          <Text style={[rowSubtitle, { marginTop: 2, fontSize: 12.5 }]} numberOfLines={1}>
+          <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2, fontSize: 12.5 }]} numberOfLines={1}>
             {described.kind}
           </Text>
         </View>

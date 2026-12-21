@@ -124,8 +124,8 @@ function CommitsEmpty({ path }: { path: string }) {
           <GitCommitHorizontal size={18} color={colors.muted} />
         </IconSquare>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={[rowTitle, { fontSize: 15.5 }]}>No commits yet</Text>
-          <Text style={[rowSubtitle, { marginTop: 2, fontSize: 12.5, lineHeight: 17 }]}>
+          <Text style={[rowTitle, { color: colors.text }, { fontSize: 15.5 }]}>No commits yet</Text>
+          <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2, fontSize: 12.5, lineHeight: 17 }]}>
             {path
               ? `No commit has touched ${path} so far.`
               : "This repository has no commit history to show."}
@@ -167,16 +167,16 @@ const CommitRow = memo(function CommitRow({
           size={40}
         />
         <View style={{ flex: 1, marginLeft: 12, paddingRight: 10 }}>
-          <Text style={[rowTitle, { fontSize: 15.5 }]} numberOfLines={2}>
+          <Text style={[rowTitle, { color: colors.text }, { fontSize: 15.5 }]} numberOfLines={2}>
             {firstLine}
           </Text>
           {bodyLines ? (
-            <Text style={[rowSubtitle, { marginTop: 2, fontSize: 12.5 }]} numberOfLines={1}>
+            <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 2, fontSize: 12.5 }]} numberOfLines={1}>
               {bodyLines}
             </Text>
           ) : null}
           <View style={{ marginTop: 4, flexDirection: "row", alignItems: "center" }}>
-            <Text style={[rowSubtitle, { fontSize: 12.5, flexShrink: 1 }]} numberOfLines={1}>
+            <Text style={[rowSubtitle, { color: colors.muted }, { fontSize: 12.5, flexShrink: 1 }]} numberOfLines={1}>
               <Text style={{ ...mono, fontSize: 12, color: colors.secondary }}>
                 {commit.authorLogin ? `@${commit.authorLogin}` : commit.authorName}
               </Text>

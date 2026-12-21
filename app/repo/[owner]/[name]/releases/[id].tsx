@@ -173,7 +173,7 @@ export default function ReleaseDetailScreen() {
             />
           </Group>
 
-          <Text style={[rowSubtitle, { marginTop: 18, paddingHorizontal: 20, fontSize: 12.5 }]}>
+          <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 18, paddingHorizontal: 20, fontSize: 12.5 }]}>
             Source archives are on GitHub.
           </Text>
         </>

@@ -311,8 +311,8 @@ export default function SignIn() {
       >
         <Rise index={0} style={{ paddingHorizontal: 20 }}>
           <Mark size={34} />
-          <Text style={[largeTitle, { marginTop: 18, fontSize: 40, lineHeight: 44 }]}>Heracles</Text>
-          <Text style={[fragment, { marginTop: 6, fontSize: 18 }]}>Connect your GitHub account.</Text>
+          <Text style={[largeTitle, { color: colors.text }, { marginTop: 18, fontSize: 40, lineHeight: 44 }]}>Heracles</Text>
+          <Text style={[fragment, { color: colors.secondary }, { marginTop: 6, fontSize: 18 }]}>Connect your GitHub account.</Text>
           <Text style={{ ...body, marginTop: 12, fontSize: 15, lineHeight: 21, color: colors.muted }}>
             No password. You make a key on GitHub, paste it here, and it stays on this device.
           </Text>

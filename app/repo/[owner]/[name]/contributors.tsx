@@ -51,7 +51,7 @@ const ContributorRow = memo(function ContributorRow({
         <Avatar uri={contributor.avatarUrl} login={contributor.login} size={44} />
         <View style={{ flex: 1, marginLeft: 12, paddingRight: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={[rowTitle, { flexShrink: 1 }]} numberOfLines={1}>
+            <Text style={[rowTitle, { color: colors.text }, { flexShrink: 1 }]} numberOfLines={1}>
               {contributor.login}
             </Text>
             {index === 0 ? (
@@ -60,7 +60,7 @@ const ContributorRow = memo(function ContributorRow({
               </View>
             ) : null}
           </View>
-          <Text style={[rowSubtitle, { marginTop: 3, fontSize: 12.5 }]} numberOfLines={1}>
+          <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 3, fontSize: 12.5 }]} numberOfLines={1}>
             <Text style={{ ...mono, fontSize: 12, color: colors.muted }}>
               @{contributor.login}
             </Text>

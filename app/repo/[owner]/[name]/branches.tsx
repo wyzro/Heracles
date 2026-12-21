@@ -69,7 +69,7 @@ const BranchRow = memo(function BranchRow({
               ) : null}
             </View>
           ) : (
-            <Text style={[rowSubtitle, { marginTop: 3, fontSize: 12.5 }]}>
+            <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 3, fontSize: 12.5 }]}>
               Branch
             </Text>
           )}
@@ -113,7 +113,7 @@ const TagRow = memo(function TagRow({
           <Text style={{ ...mono, fontSize: 14.5, color: colors.text }} numberOfLines={2}>
             {tag.name}
           </Text>
-          <Text style={[rowSubtitle, { marginTop: 3, fontSize: 12.5 }]}>
+          <Text style={[rowSubtitle, { color: colors.muted }, { marginTop: 3, fontSize: 12.5 }]}>
             Tag
           </Text>
         </View>
