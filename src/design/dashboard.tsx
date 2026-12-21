@@ -329,8 +329,22 @@ export const ContributionGraph = memo(function ContributionGraph({
             contributions in the last year
           </Text>
         </View>
-        <ScrollView
-          ref={scrollRef}
+        <View style={{ flexDirection: "row", marginTop: 12 }}>
+          <View style={{ width: 28, paddingTop: 18, gap }}>
+            {["", "Mon", "", "Wed", "", "Fri", ""].map((label, index) => (
+              <Text
+                key={index}
+                style={{
+                  height: cell, fontFamily: fonts.body, fontSize: 9,
+                  lineHeight: cell, color: colors.faint,
+                }}
+              >
+                {label}
+              </Text>
+            ))}
+          </View>
+          <ScrollView
+            ref={scrollRef}
           horizontal
           showsHorizontalScrollIndicator={false}
           onContentSizeChange={() => {
@@ -339,10 +353,35 @@ export const ContributionGraph = memo(function ContributionGraph({
               scrollRef.current?.scrollToEnd({ animated: false });
             }
           }}
-          style={{ marginTop: 12 }}
-          accessibilityLabel={`${calendar.total} contributions in the last year`}
-        >
-          <View style={{ flexDirection: "row", gap }}>
+            style={{ flex: 1 }}
+            accessibilityLabel={`${calendar.total} contributions in the last year`}
+          >
+            <View>
+              <View style={{ flexDirection: "row", gap, height: 16 }}>
+                {calendar.weeks.map((week, weekIndex) => {
+                  const first = week[0];
+                  const month = first
+                    ? new Date(`${first.date}T00:00:00`).toLocaleDateString("en-GB", { month: "short" })
+                    : "";
+                  const previous = calendar.weeks[weekIndex - 1]?.[0];
+                  const previousMonth = previous
+                    ? new Date(`${previous.date}T00:00:00`).toLocaleDateString("en-GB", { month: "short" })
+                    : "";
+                  return (
+                    <Text
+                      key={weekIndex}
+                      numberOfLines={1}
+                      style={{
+                        width: cell, fontFamily: fonts.body, fontSize: 9,
+                        color: colors.faint, overflow: "visible",
+                      }}
+                    >
+                      {month !== previousMonth ? month : ""}
+                    </Text>
+                  );
+                })}
+              </View>
+              <View style={{ flexDirection: "row", gap }}>
             {calendar.weeks.map((week, weekIndex) => (
               <View key={weekIndex} style={{ gap }}>
                 {week.map((day) => (
@@ -355,9 +394,11 @@ export const ContributionGraph = memo(function ContributionGraph({
                   />
                 ))}
               </View>
-            ))}
-          </View>
-        </ScrollView>
+                ))}
+              </View>
+            </View>
+          </ScrollView>
+        </View>
         {compact ? null : (
         <View
           style={{

@@ -240,7 +240,7 @@ export default function FileScreen() {
                       <ActionButton
                         label="Download"
                         icon={<Download size={16} color={colors.text} />}
-                        onPress={() => void Linking.openURL(data.downloadUrl ?? "")}
+                        onPress={() => void Linking.openURL(data.downloadUrl ?? htmlUrl)}
                       />
                     </View>
                   ) : null}
@@ -265,7 +265,7 @@ export default function FileScreen() {
                       <ActionButton
                         label="Download"
                         icon={<Download size={16} color={colors.text} />}
-                        onPress={() => void Linking.openURL(data.downloadUrl ?? "")}
+                        onPress={() => void Linking.openURL(data.downloadUrl ?? htmlUrl)}
                       />
                     </View>
                   ) : null}

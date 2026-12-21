@@ -10,14 +10,14 @@ import {
   Avatar, EmptyState, ErrorState, ScreenScaffold, Separator, SkeletonRows,
 } from "@/design/components";
 import {
-  InvolvedRow, RepoMiniRow, SectionEmpty, SectionHeader, SectionPanel,
-  SectionSkeleton,
+  ContributionGraph, InvolvedRow, RepoMiniRow, SectionEmpty, SectionHeader,
+  SectionPanel, SectionSkeleton,
 } from "@/design/dashboard";
 import { loadNextPage, paginationProps, VirtualList } from "@/design/list";
 import { Rise } from "@/design/motion";
 import { colors, fonts, mono } from "@/design/theme";
 import type { FeedEvent } from "@/github/types";
-import { topRepositories, useInvolved } from "@/lib/dashboard-data";
+import { topRepositories, useInvolved, useProfileGraph } from "@/lib/dashboard-data";
 import { formatRelativeTime } from "@/lib/format";
 import { flattenPages, useFeed, useOwnRepositories, useUnreadCount } from "@/lib/queries";
 import { useCurrentUser, useSession } from "@/lib/session";
@@ -221,6 +221,7 @@ export default function Home() {
   const router = useRouter();
   const unread = useUnreadCount();
   const user = useCurrentUser();
+  const graph = useProfileGraph(user.login);
   const { client, notificationsClient, primaryTokenKind, notificationsTokenKind, isPreview } =
     useSession();
   const [capability, setCapability] = useState<CapabilityReport | null>(null);
@@ -386,10 +387,33 @@ export default function Home() {
         </SectionPanel>
       )}
 
+      {graph.data?.pinned && graph.data.pinned.length > 0 ? (
+        <>
+          <SectionHeader title="Pinned" />
+          <SectionPanel>
+            {graph.data.pinned.map((repo, index) => (
+              <View key={repo.id}>
+                {index > 0 ? <Separator inset={16} /> : null}
+                <RepoMiniRow repo={repo} />
+              </View>
+            ))}
+          </SectionPanel>
+        </>
+      ) : null}
+
+      <SectionHeader title="Contributions" />
+      {graph.isPending ? (
+        <SectionSkeleton rows={3} />
+      ) : graph.data?.calendar ? (
+        <ContributionGraph calendar={graph.data.calendar} />
+      ) : (
+        <SectionEmpty icon={ShieldCheck} text="Contribution data is unavailable with this key." />
+      )}
+
       <SectionHeader
         title="Pull requests"
         actionLabel="View all"
-        onAction={() => openOnGitHub("pulls")}
+        onAction={() => router.navigate({ pathname: "/(tabs)/search", params: { q: "is:pr is:open involves:@me", kind: "issues" } } as Href)}
       />
       {pullRequests.isPending ? (
         <SectionSkeleton rows={2} />
@@ -415,7 +439,7 @@ export default function Home() {
       <SectionHeader
         title="Issues"
         actionLabel="View all"
-        onAction={() => openOnGitHub("issues")}
+        onAction={() => router.navigate({ pathname: "/(tabs)/search", params: { q: "is:issue is:open involves:@me", kind: "issues" } } as Href)}
       />
       {issues.isPending ? (
         <SectionSkeleton rows={2} />
