@@ -5,9 +5,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { Redirect, Tabs, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  BookMarked, CircleUserRound, House, Plus, Search, type LucideIcon,
-} from "lucide-react-native";
+import type { Icon as PhosphorIcon } from "phosphor-react-native";
+import { BookmarkSimpleIcon } from "phosphor-react-native/src/icons/BookmarkSimple";
+import { HouseIcon } from "phosphor-react-native/src/icons/House";
+import { MagnifyingGlassIcon } from "phosphor-react-native/src/icons/MagnifyingGlass";
+import { PlusIcon } from "phosphor-react-native/src/icons/Plus";
+import { UserCircleIcon } from "phosphor-react-native/src/icons/UserCircle";
 
 import { hapticSelection, springs, useReducedMotion } from "@/design/motion";
 import { colors, fonts } from "@/design/theme";
@@ -19,15 +22,15 @@ interface TabDef {
   name: string;
   label: string;
   href: Href;
-  Icon: LucideIcon;
+  Icon: PhosphorIcon;
 }
 
 const TABS: TabDef[] = [
-  { name: "index", label: "Home", href: "/(tabs)" as Href, Icon: House },
-  { name: "repositories", label: "Repos", href: "/(tabs)/repositories" as Href, Icon: BookMarked },
-  { name: "create", label: "Create", href: "/(tabs)" as Href, Icon: Plus },
-  { name: "search", label: "Search", href: "/(tabs)/search" as Href, Icon: Search },
-  { name: "profile", label: "Profile", href: "/(tabs)/profile" as Href, Icon: CircleUserRound },
+  { name: "index", label: "Home", href: "/(tabs)" as Href, Icon: HouseIcon },
+  { name: "repositories", label: "Repos", href: "/(tabs)/repositories" as Href, Icon: BookmarkSimpleIcon },
+  { name: "create", label: "Create", href: "/(tabs)" as Href, Icon: PlusIcon },
+  { name: "search", label: "Search", href: "/(tabs)/search" as Href, Icon: MagnifyingGlassIcon },
+  { name: "profile", label: "Profile", href: "/(tabs)/profile" as Href, Icon: UserCircleIcon },
 ];
 
 function TabSlot({
@@ -61,15 +64,15 @@ function TabSlot({
       onPressIn={() => { if (!reduced) press.value = withSpring(0.9, springs.snappy); }}
       onPressOut={() => { if (!reduced) press.value = withSpring(1, springs.snappy); }}
       style={{
-        flex: 1, minHeight: 54, paddingTop: 8, paddingBottom: 6,
-        alignItems: "center", justifyContent: "center", gap: 5,
+        flex: 1, minHeight: 54, paddingTop: 8, paddingBottom: 8,
+        alignItems: "center", justifyContent: "center",
       }}
     >
       <Animated.View style={iconStyle}>
         <Icon
-          size={24}
+          size={25}
           color={color}
-          strokeWidth={active ? 2.2 : 1.9}
+          weight={active ? "fill" : "regular"}
         />
         {badge ? (
           <View
@@ -88,13 +91,6 @@ function TabSlot({
           </View>
         ) : null}
       </Animated.View>
-      <View
-        pointerEvents="none"
-        style={{
-          width: 4, height: 4, borderRadius: 2,
-          backgroundColor: active ? colors.accent : "transparent",
-        }}
-      />
     </Pressable>
   );
 }
